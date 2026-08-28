@@ -7,7 +7,7 @@ from app.models.profiles import ProfileModel
 from app.repositories.profile_repository import ProfileRepository
 from app.repositories.weight_entry_repository import WeightEntryRepository
 from app.schemas.profiles import AICalorieRecommendationResponse, ProfileUpdateRequest
-from app.services.openai_service import openai_service
+from app.services.ai_service import ai_service
 from app.utils.calorie_calculator import calculate_daily_calorie_norm
 from app.utils.exceptions import NotFoundException
 
@@ -101,7 +101,7 @@ class ProfileService:
     async def get_ai_calorie_recommendation(self, user_id: UUID) -> AICalorieRecommendationResponse:
         profile = await self.get_profile(user_id)
 
-        return await openai_service.get_calorie_recommendation(
+        return await ai_service.get_calorie_recommendation(
             weight_kg=float(profile.weight) if profile.weight else None,
             height_cm=float(profile.height) if profile.height else None,
             age_years=profile.age,

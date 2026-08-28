@@ -19,7 +19,7 @@ from app.schemas.food import (
     FoodEntryWithIngredientsCreate,
     RecommendationResponse,
 )
-from app.services.openai_service import openai_service
+from app.services.ai_service import ai_service
 from app.utils.exceptions import BadRequestException, NotFoundException
 from app.utils.file_upload import save_upload_file
 
@@ -53,7 +53,7 @@ class FoodService:
         if user_id:
             language = await self._get_user_language(user_id)
 
-        analysis = await openai_service.analyze_food_photo(
+        analysis = await ai_service.analyze_food_photo(
             image_data=content,
             mime_type=file.content_type,
             language=language,
@@ -81,8 +81,8 @@ class FoodService:
             language = await self._get_user_language(user_id)
         logger.info(f"Using language: {language}")
 
-        logger.info("Calling openai_service.analyze_food_photo_detailed...")
-        analysis = await openai_service.analyze_food_photo_detailed(
+        logger.info("Calling ai_service.analyze_food_photo_detailed...")
+        analysis = await ai_service.analyze_food_photo_detailed(
             image_data=content,
             mime_type=file.content_type,
             language=language,
@@ -216,7 +216,7 @@ class FoodService:
 
         language = await self._get_user_language(user_id)
 
-        recommendations = await openai_service.get_recommendations(
+        recommendations = await ai_service.get_recommendations(
             daily_calories=stats.total_calories,
             daily_protein=stats.total_protein,
             daily_fat=stats.total_fat,

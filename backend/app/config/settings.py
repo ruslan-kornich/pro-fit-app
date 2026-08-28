@@ -18,6 +18,20 @@ class Settings(BaseSettings):
     OPENAI_VISION_MODEL: str = "gpt-4o"
     OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
 
+    GEMINI_API_KEY: str = ""
+    GEMINI_VISION_MODEL: str = "gemini-3.6-flash"
+    GEMINI_CHAT_MODEL: str = "gemini-3.6-flash"
+    # Tokens spent per image: low=280, medium=560, high=1120, ultra_high=2240.
+    # ultra_high can only be set per media part, which is how we send it.
+    GEMINI_MEDIA_RESOLUTION: str = "ultra_high"
+    # Ask Gemini for a JSON schema-constrained answer instead of relying on the
+    # prompt alone. Disable if a model rejects the schema.
+    GEMINI_USE_STRUCTURED_OUTPUT: bool = True
+
+    # Provider used first for AI calls, and the one used when it fails.
+    AI_PROVIDER: str = "openai"
+    AI_FALLBACK_PROVIDER: str = "openai"
+
     USDA_API_KEY: str = "GD3XPe1zDwgG3pq9q3KaQXYjYnQwsqUA5LhXIh7E"
     USDA_API_URL: str = "https://api.nal.usda.gov/fdc/v1/foods/search"
 
