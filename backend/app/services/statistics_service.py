@@ -5,6 +5,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.food_entries import FoodEntryModel
+from app.models.workouts import WorkoutModel, WorkoutStatus
 from app.repositories.user_repository import UserRepository
 from app.repositories.weight_entry_repository import WeightEntryRepository
 from app.schemas.statistics import (
@@ -12,6 +13,7 @@ from app.schemas.statistics import (
     MacroAverages,
     StatisticsResponse,
     WeightDataPoint,
+    WorkoutPeriodStats,
 )
 
 
@@ -47,6 +49,7 @@ class StatisticsService:
             averages=averages,
             total_entries=total_entries,
             days_with_entries=days_with_entries,
+            workouts=await self._get_workout_stats(user_id, start_date, end_date),
         )
 
     async def _get_daily_food_stats(
@@ -127,4 +130,26 @@ class StatisticsService:
             protein=round(sum(d.protein for d in days_with_data) / count, 1),
             fat=round(sum(d.fat for d in days_with_data) / count, 1),
             carbs=round(sum(d.carbs for d in days_with_data) / count, 1),
+        )
+
+    async def _get_workout_stats(self, user_id: UUID, start_date: date, end_date: date) -> WorkoutPeriodStats:
+        start_datetime = datetime.combine(start_date, time.min, tzinfo=UTC)
+        end_datetime = datetime.combine(end_date, time.max, tzinfo=UTC)
+        query = select(
+            func.count(WorkoutModel.id),
+            func.coalesce(func.sum(func.extract("epoch", WorkoutModel.finished_at - WorkoutModel.started_at)), 0),
+            func.coalesce(func.sum(WorkoutModel.calories_burned), 0),
+        ).where(
+            and_(
+                WorkoutModel.user_id == user_id,
+                WorkoutModel.status == WorkoutStatus.COMPLETED,
+                WorkoutModel.started_at >= start_datetime,
+                WorkoutModel.started_at <= end_datetime,
+            )
+        )
+        workouts_count, total_seconds, total_calories = (await self.session.execute(query)).one()
+        return WorkoutPeriodStats(
+            workouts_count=int(workouts_count),
+            total_duration_seconds=int(total_seconds),
+            total_calories_burned=int(total_calories),
         )

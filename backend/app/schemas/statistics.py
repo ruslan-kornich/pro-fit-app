@@ -25,6 +25,12 @@ class MacroAverages(BaseModel):
     carbs: float
 
 
+class WorkoutPeriodStats(BaseModel):
+    workouts_count: int
+    total_duration_seconds: int
+    total_calories_burned: int
+
+
 class StatisticsResponse(BaseModel):
     period_start: date
     period_end: date
@@ -33,3 +39,4 @@ class StatisticsResponse(BaseModel):
     averages: MacroAverages
     total_entries: int
     days_with_entries: int
+    workouts: WorkoutPeriodStats

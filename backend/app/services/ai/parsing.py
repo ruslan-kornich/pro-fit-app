@@ -5,6 +5,7 @@ import re
 
 from app.schemas.food import DishAnalysisResponse, FoodAnalysisResponse, FoodItemAnalysis, RecommendationResponse
 from app.schemas.profiles import AICalorieRecommendationResponse
+from app.schemas.workouts import WorkoutCaloriesResponse
 from app.services.ai.base import AIParseError
 
 
@@ -150,3 +151,14 @@ def fallback_calorie_recommendation() -> AICalorieRecommendationResponse:
         ],
         factors_considered=["Default recommendation"],
     )
+
+
+def build_workout_calories_response(data: dict) -> WorkoutCaloriesResponse:
+    try:
+        return WorkoutCaloriesResponse(calories=round(float(data["calories"])))
+    except (KeyError, TypeError, ValueError) as error:
+        raise AIParseError(f"Workout calorie estimate missing or invalid: {data}") from error
+
+
+def raise_unparsable_workout_calories() -> WorkoutCaloriesResponse:
+    raise AIParseError("No provider returned a usable workout calorie estimate")

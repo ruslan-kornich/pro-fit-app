@@ -8,6 +8,7 @@ from openai import AsyncOpenAI
 from app.config.settings import settings
 from app.schemas.food import DishAnalysisResponse, FoodAnalysisResponse, RecommendationResponse
 from app.schemas.profiles import AICalorieRecommendationResponse
+from app.schemas.workouts import WorkoutCaloriesInput, WorkoutCaloriesResponse
 from app.services.ai import prompts
 from app.services.ai.base import AIProvider, AIProviderError
 from app.services.ai.parsing import (
@@ -15,6 +16,7 @@ from app.services.ai.parsing import (
     build_dish_analysis_response,
     build_food_analysis_response,
     build_recommendation_response,
+    build_workout_calories_response,
     extract_json_from_response,
     parse_json_payload,
 )
@@ -170,6 +172,15 @@ class OpenAIService(AIProvider):
             max_completion_tokens=1000,
         )
         return build_calorie_recommendation_response(parse_json_payload(content))
+
+    async def estimate_workout_calories(self, workout: WorkoutCaloriesInput) -> WorkoutCaloriesResponse:
+        content = await self._complete(
+            model=settings.OPENAI_CHAT_MODEL,
+            reasoning_effort=settings.OPENAI_CHAT_REASONING_EFFORT,
+            messages=[{"role": "user", "content": prompts.build_workout_calories_prompt(workout)}],
+            max_completion_tokens=1000,
+        )
+        return build_workout_calories_response(parse_json_payload(content))
 
 
 openai_service = OpenAIService()

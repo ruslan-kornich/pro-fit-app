@@ -12,12 +12,14 @@ from typing import TypeVar
 from app.config.settings import settings
 from app.schemas.food import DishAnalysisResponse, FoodAnalysisResponse, RecommendationResponse
 from app.schemas.profiles import AICalorieRecommendationResponse
+from app.schemas.workouts import WorkoutCaloriesInput, WorkoutCaloriesResponse
 from app.services.ai.base import AIParseError, AIProvider, AIProviderError
 from app.services.ai.parsing import (
     fallback_calorie_recommendation,
     fallback_dish_analysis,
     fallback_food_analysis,
     fallback_recommendations,
+    raise_unparsable_workout_calories,
 )
 from app.services.gemini_service import gemini_service
 from app.services.openai_service import openai_service
@@ -164,6 +166,18 @@ class AIService:
                 language=language,
             ),
             parse_fallback=fallback_calorie_recommendation,
+            provider_name=provider_name,
+        )
+
+    async def estimate_workout_calories(
+        self,
+        workout: WorkoutCaloriesInput,
+        provider_name: str | None = None,
+    ) -> WorkoutCaloriesResponse:
+        return await self._run(
+            operation="estimate_workout_calories",
+            call=lambda provider: provider.estimate_workout_calories(workout),
+            parse_fallback=raise_unparsable_workout_calories,
             provider_name=provider_name,
         )
 

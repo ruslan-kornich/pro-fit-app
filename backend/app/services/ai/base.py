@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 
 from app.schemas.food import DishAnalysisResponse, FoodAnalysisResponse, RecommendationResponse
 from app.schemas.profiles import AICalorieRecommendationResponse
+from app.schemas.workouts import WorkoutCaloriesInput, WorkoutCaloriesResponse
 
 
 class AIProviderError(Exception):
@@ -15,7 +16,7 @@ class AIParseError(AIProviderError):
 
 
 class AIProvider(ABC):
-    """Every provider exposes the same four operations with the same schemas."""
+    """Every provider exposes the same five operations with the same schemas."""
 
     name: str
 
@@ -62,3 +63,6 @@ class AIProvider(ABC):
         current_calorie_norm: int | None,
         language: str = "uk",
     ) -> AICalorieRecommendationResponse: ...
+
+    @abstractmethod
+    async def estimate_workout_calories(self, workout: WorkoutCaloriesInput) -> WorkoutCaloriesResponse: ...

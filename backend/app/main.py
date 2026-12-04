@@ -21,6 +21,7 @@ from app.routers import (  # noqa: E402
     statistics_router,
     users_router,
     weight_router,
+    workouts_router,
 )
 
 
@@ -50,6 +51,7 @@ app.include_router(food_router, prefix=settings.API_PREFIX)
 app.include_router(onboarding_router, prefix=settings.API_PREFIX)
 app.include_router(weight_router, prefix=settings.API_PREFIX)
 app.include_router(statistics_router, prefix=settings.API_PREFIX)
+app.include_router(workouts_router, prefix=settings.API_PREFIX)
 
 
 @app.get("/uploads/{key:path}", name="uploads")

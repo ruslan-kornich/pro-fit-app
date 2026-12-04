@@ -13,6 +13,7 @@ from google import genai
 from app.config.settings import settings
 from app.schemas.food import DishAnalysisResponse, FoodAnalysisResponse, RecommendationResponse
 from app.schemas.profiles import AICalorieRecommendationResponse
+from app.schemas.workouts import WorkoutCaloriesInput, WorkoutCaloriesResponse
 from app.services.ai import prompts
 from app.services.ai.base import AIParseError, AIProvider, AIProviderError
 from app.services.ai.parsing import (
@@ -20,6 +21,7 @@ from app.services.ai.parsing import (
     build_dish_analysis_response,
     build_food_analysis_response,
     build_recommendation_response,
+    build_workout_calories_response,
     parse_json_payload,
 )
 from app.services.ai.response_schemas import (
@@ -27,6 +29,7 @@ from app.services.ai.response_schemas import (
     DishAnalysisPayload,
     QuickFoodAnalysisPayload,
     RecommendationsPayload,
+    WorkoutCaloriesPayload,
     json_schema_for,
 )
 
@@ -192,6 +195,14 @@ class GeminiService(AIProvider):
             response_schema=CalorieRecommendationPayload,
         )
         return build_calorie_recommendation_response(parse_json_payload(output_text))
+
+    async def estimate_workout_calories(self, workout: WorkoutCaloriesInput) -> WorkoutCaloriesResponse:
+        output_text = await self._create_interaction(
+            model=settings.GEMINI_CHAT_MODEL,
+            input_parts=prompts.build_workout_calories_prompt(workout),
+            response_schema=WorkoutCaloriesPayload,
+        )
+        return build_workout_calories_response(parse_json_payload(output_text))
 
 
 gemini_service = GeminiService()

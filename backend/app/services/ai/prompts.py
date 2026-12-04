@@ -4,6 +4,8 @@ Both providers send byte-identical prompts so that switching the provider
 changes only the model, never the instructions.
 """
 
+from app.schemas.workouts import WorkoutCaloriesInput
+
 
 def get_language_instruction(language: str = "uk") -> str:
     """Get language instruction for the prompt."""
@@ -213,5 +215,46 @@ Return a JSON object with:
 - explanation: detailed explanation of why this range is recommended (2-3 sentences)
 - personalized_tips: array of 3-4 specific, actionable tips for achieving their goal
 - factors_considered: array of factors that influenced the recommendation
+
+Only return the JSON object, no additional text."""
+
+
+def _describe_set(reps: int, weight_kg: float | None, duration_seconds: int | None) -> str:
+    description = f"{reps} reps"
+    if weight_kg:
+        description += f" x {weight_kg:g} kg"
+    if duration_seconds:
+        description += f" ({duration_seconds}s)"
+    return description
+
+
+def build_workout_calories_prompt(workout: WorkoutCaloriesInput) -> str:
+    exercise_lines = [
+        f"- {exercise.name}: "
+        + ", ".join(
+            _describe_set(workout_set.reps, workout_set.weight_kg, workout_set.duration_seconds)
+            for workout_set in exercise.sets
+        )
+        for exercise in workout.exercises
+    ]
+    exercises_block = "\n".join(exercise_lines) or "- no exercises recorded"
+
+    return f"""You are an exercise physiologist estimating the energy expenditure of a strength training session.
+
+Person:
+- Weight: {workout.weight_kg or "not provided"} kg
+- Height: {workout.height_cm or "not provided"} cm
+- Age: {workout.age_years or "not provided"} years
+- Gender: {workout.gender or "not provided"}
+
+Workout:
+- Total duration including rest: {round(workout.duration_seconds / 60)} minutes
+- Exercises and sets:
+{exercises_block}
+
+Estimate the total kilocalories burned during the whole session, including rest between sets. Base the estimate on MET values for resistance training, the person's body weight and the session duration, adjusted for the volume and intensity of the sets.
+
+Return a JSON object with a single field:
+- calories: estimated kilocalories burned (integer)
 
 Only return the JSON object, no additional text."""

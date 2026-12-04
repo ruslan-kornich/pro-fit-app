@@ -44,6 +44,10 @@ class CalorieRecommendationPayload(BaseModel):
     factors_considered: list[str]
 
 
+class WorkoutCaloriesPayload(BaseModel):
+    calories: int
+
+
 def _inline_references(node, definitions: dict) -> dict | list:
     """Replace every $ref with its definition; Gemini accepts no $ref/$defs."""
     if isinstance(node, list):

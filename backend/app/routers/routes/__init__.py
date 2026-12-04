@@ -4,6 +4,7 @@ from app.routers.routes.onboarding import router as onboarding_router
 from app.routers.routes.statistics import router as statistics_router
 from app.routers.routes.users import router as users_router
 from app.routers.routes.weight import router as weight_router
+from app.routers.routes.workouts import router as workouts_router
 
 __all__ = [
     "auth_router",
@@ -12,4 +13,5 @@ __all__ = [
     "onboarding_router",
     "weight_router",
     "statistics_router",
+    "workouts_router",
 ]
