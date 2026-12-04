@@ -5,7 +5,9 @@
     "add": "Add",
     "ai": "AI",
     "statistics": "Stats",
-    "profile": "Profile"
+    "profile": "Profile",
+    "workouts": "Workouts",
+    "settings": "Settings"
   },
   "buttons": {
     "save": "Save",

@@ -13,6 +13,7 @@ import CalendarModal from '../components/Calendar/CalendarModal';
 import { getFoodEntries } from '../api/food';
 import type { FoodEntry } from '../types/food';
 import { formatTime } from '../utils/formatters';
+import SettingsLink from '../components/SettingsLink';
 
 export default function DashboardPage() {
   const { t, i18n } = useTranslation('dashboard');
@@ -91,20 +92,23 @@ export default function DashboardPage() {
             {user?.profile?.name || t('defaultUser')}
           </h1>
         </div>
-        <button
-          onClick={() => setCalendarOpen(true)}
-          className="flex items-center gap-2.5 px-3 py-2 bg-white rounded-button border border-surface-100 shadow-card hover:shadow-card-hover transition-all duration-200 ease-spring active:scale-[0.97]"
-        >
-          <div className="text-right">
-            <p className="text-[10px] text-surface-400 font-medium uppercase tracking-wide">{isToday ? t('today') : t('viewing')}</p>
-            <p className="font-semibold text-sm text-surface-800">{formatDisplayDate(displayDate)}</p>
-          </div>
-          <div className="w-8 h-8 bg-primary-50 rounded-[10px] flex items-center justify-center">
-            <svg className="w-4.5 h-4.5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-            </svg>
-          </div>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCalendarOpen(true)}
+            className="flex items-center gap-2.5 px-3 py-2 bg-white rounded-button border border-surface-100 shadow-card hover:shadow-card-hover transition-all duration-200 ease-spring active:scale-[0.97]"
+          >
+            <div className="text-right">
+              <p className="text-[10px] text-surface-400 font-medium uppercase tracking-wide">{isToday ? t('today') : t('viewing')}</p>
+              <p className="font-semibold text-sm text-surface-800">{formatDisplayDate(displayDate)}</p>
+            </div>
+            <div className="w-8 h-8 bg-primary-50 rounded-[10px] flex items-center justify-center">
+              <svg className="w-4.5 h-4.5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </div>
+          </button>
+          <SettingsLink />
+        </div>
       </header>
 
       {!isToday && (

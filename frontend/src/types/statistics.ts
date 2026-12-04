@@ -20,6 +20,12 @@ export interface MacroAverages {
   carbs: number;
 }
 
+export interface WorkoutPeriodStats {
+  workouts_count: number;
+  total_duration_seconds: number;
+  total_calories_burned: number;
+}
+
 export interface StatisticsResponse {
   period_start: string;
   period_end: string;
@@ -28,6 +34,7 @@ export interface StatisticsResponse {
   averages: MacroAverages;
   total_entries: number;
   days_with_entries: number;
+  workouts: WorkoutPeriodStats;
 }
 
 export type StatisticsPeriod = 'week' | 'month';

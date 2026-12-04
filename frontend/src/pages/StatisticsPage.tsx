@@ -9,10 +9,13 @@ import DateRangePickerModal from '../features/statistics/DateRangePickerModal';
 import Card from '../components/Card';
 import Loading from '../components/Loading';
 import type { StatisticsPeriod } from '../types/statistics';
+import { useDurationLabel } from '../features/workouts/useDurationLabel';
+import SettingsLink from '../components/SettingsLink';
 
 export default function StatisticsPage() {
   const { t, i18n } = useTranslation('statistics');
   const { t: tCommon } = useTranslation('common');
+  const durationLabel = useDurationLabel();
   const [weightModalOpen, setWeightModalOpen] = useState(false);
   const [dateRangeModalOpen, setDateRangeModalOpen] = useState(false);
 
@@ -94,9 +97,12 @@ export default function StatisticsPage() {
 
   return (
     <div className="p-4 space-y-4 animate-fade-in">
-      <header className="pt-1">
-        <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('title')}</h1>
-        <p className="text-surface-400 text-sm font-medium">{t('subtitle')}</p>
+      <header className="flex justify-between items-center pt-1">
+        <div>
+          <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('title')}</h1>
+          <p className="text-surface-400 text-sm font-medium">{t('subtitle')}</p>
+        </div>
+        <SettingsLink />
       </header>
 
       <div className="flex gap-2">
@@ -127,6 +133,28 @@ export default function StatisticsPage() {
           {period === 'custom' ? formatCustomRangeLabel() : t('periods.custom')}
         </button>
       </div>
+
+      {statistics && (
+        <Card>
+          <p className="text-xs font-semibold text-surface-400 uppercase tracking-wide mb-3">{t('workouts.title')}</p>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div>
+              <p className="text-xl font-bold text-surface-900">{statistics.workouts.workouts_count}</p>
+              <p className="text-xs text-surface-400">{t('workouts.count')}</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-surface-900">
+                {durationLabel(statistics.workouts.total_duration_seconds)}
+              </p>
+              <p className="text-xs text-surface-400">{t('workouts.time')}</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-surface-900">{statistics.workouts.total_calories_burned}</p>
+              <p className="text-xs text-surface-400">{t('workouts.calories')}</p>
+            </div>
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <Card className="text-center py-3">

@@ -42,5 +42,11 @@
     "protein": "Protein",
     "fat": "Fat",
     "carbs": "Carbs"
+  },
+  "workouts": {
+    "title": "Workouts",
+    "count": "workouts",
+    "time": "total time",
+    "calories": "kcal burned"
   }
 }

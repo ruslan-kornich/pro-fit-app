@@ -5,7 +5,9 @@
     "add": "Додати",
     "ai": "ШІ",
     "statistics": "Стат.",
-    "profile": "Профіль"
+    "profile": "Профіль",
+    "workouts": "Тренування",
+    "settings": "Налаштування"
   },
   "buttons": {
     "save": "Зберегти",

@@ -11,6 +11,7 @@ import type { FoodEntry } from '../types/food';
 import { formatTime } from '../utils/formatters';
 import { toast } from '../utils/toast';
 import { cn } from '../utils/cn';
+import SettingsLink from '../components/SettingsLink';
 
 export default function HistoryPage() {
   const { t, i18n } = useTranslation('food');
@@ -128,20 +129,23 @@ export default function HistoryPage() {
           <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('history.title')}</h1>
           <p className="text-surface-400 text-sm font-medium">{entries.length} {t('history.entries')}</p>
         </div>
-        <button
-          onClick={() => setCalendarOpen(true)}
-          className="flex items-center gap-2.5 px-3 py-2 bg-white rounded-button border border-surface-100 shadow-card hover:shadow-card-hover transition-all duration-200 ease-spring active:scale-[0.97]"
-        >
-          <div className="text-right">
-            <p className="text-[10px] text-surface-400 font-medium uppercase tracking-wide">{isToday ? tDashboard('today') : tDashboard('viewing')}</p>
-            <p className="font-semibold text-sm text-surface-800">{formatDisplayDate(displayDate)}</p>
-          </div>
-          <div className="w-8 h-8 bg-primary-50 rounded-[10px] flex items-center justify-center">
-            <svg className="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-            </svg>
-          </div>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCalendarOpen(true)}
+            className="flex items-center gap-2.5 px-3 py-2 bg-white rounded-button border border-surface-100 shadow-card hover:shadow-card-hover transition-all duration-200 ease-spring active:scale-[0.97]"
+          >
+            <div className="text-right">
+              <p className="text-[10px] text-surface-400 font-medium uppercase tracking-wide">{isToday ? tDashboard('today') : tDashboard('viewing')}</p>
+              <p className="font-semibold text-sm text-surface-800">{formatDisplayDate(displayDate)}</p>
+            </div>
+            <div className="w-8 h-8 bg-primary-50 rounded-[10px] flex items-center justify-center">
+              <svg className="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </div>
+          </button>
+          <SettingsLink />
+        </div>
       </header>
 
       {!isToday && (

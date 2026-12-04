@@ -9,6 +9,7 @@ import ukProfile from './locales/uk/profile.json';
 import ukRecommendations from './locales/uk/recommendations.json';
 import ukOnboarding from './locales/uk/onboarding.json';
 import ukStatistics from './locales/uk/statistics.json';
+import ukWorkouts from './locales/uk/workouts.json';
 
 import enCommon from './locales/en/common.json';
 import enAuth from './locales/en/auth.json';
@@ -18,6 +19,7 @@ import enProfile from './locales/en/profile.json';
 import enRecommendations from './locales/en/recommendations.json';
 import enOnboarding from './locales/en/onboarding.json';
 import enStatistics from './locales/en/statistics.json';
+import enWorkouts from './locales/en/workouts.json';
 
 const resources = {
   uk: {
@@ -29,6 +31,7 @@ const resources = {
     recommendations: ukRecommendations,
     onboarding: ukOnboarding,
     statistics: ukStatistics,
+    workouts: ukWorkouts,
   },
   en: {
     common: enCommon,
@@ -39,6 +42,7 @@ const resources = {
     recommendations: enRecommendations,
     onboarding: enOnboarding,
     statistics: enStatistics,
+    workouts: enWorkouts,
   },
 };
 
