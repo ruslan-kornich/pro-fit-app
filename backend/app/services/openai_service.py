@@ -34,12 +34,20 @@ class OpenAIService(AIProvider):
     def is_configured(self) -> bool:
         return bool(settings.OPENAI_API_KEY)
 
-    async def _complete(self, model: str, messages: list[dict], max_completion_tokens: int) -> str:
+    async def _complete(
+        self,
+        model: str,
+        messages: list[dict],
+        max_completion_tokens: int,
+        reasoning_effort: str,
+    ) -> str:
+        reasoning_options = {"reasoning_effort": reasoning_effort} if reasoning_effort else {}
         try:
             response = await self.client.chat.completions.create(
                 model=model,
                 messages=messages,
                 max_completion_tokens=max_completion_tokens,
+                **reasoning_options,
             )
         except Exception as error:
             raise AIProviderError(f"OpenAI API error: {error}") from error
@@ -70,6 +78,7 @@ class OpenAIService(AIProvider):
     ) -> FoodAnalysisResponse:
         content = await self._complete(
             model=settings.OPENAI_VISION_MODEL,
+            reasoning_effort=settings.OPENAI_VISION_REASONING_EFFORT,
             messages=[self._image_message(prompts.build_quick_analysis_prompt(language), image_data, mime_type)],
             max_completion_tokens=500,
         )
@@ -84,6 +93,7 @@ class OpenAIService(AIProvider):
         logger.info(f"OpenAI detailed analysis, image_size={len(image_data)} bytes, language={language}")
         content = await self._complete(
             model=settings.OPENAI_VISION_MODEL,
+            reasoning_effort=settings.OPENAI_VISION_REASONING_EFFORT,
             messages=[
                 {"role": "system", "content": prompts.build_detailed_analysis_system_prompt(language)},
                 self._image_message(
@@ -109,6 +119,7 @@ class OpenAIService(AIProvider):
     ) -> RecommendationResponse:
         content = await self._complete(
             model=settings.OPENAI_CHAT_MODEL,
+            reasoning_effort=settings.OPENAI_CHAT_REASONING_EFFORT,
             messages=[
                 {
                     "role": "user",
@@ -140,6 +151,7 @@ class OpenAIService(AIProvider):
     ) -> AICalorieRecommendationResponse:
         content = await self._complete(
             model=settings.OPENAI_CHAT_MODEL,
+            reasoning_effort=settings.OPENAI_CHAT_REASONING_EFFORT,
             messages=[
                 {
                     "role": "user",

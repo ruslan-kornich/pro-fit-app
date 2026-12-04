@@ -15,8 +15,14 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     OPENAI_API_KEY: str = ""
-    OPENAI_VISION_MODEL: str = "gpt-4o"
-    OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
+    OPENAI_VISION_MODEL: str = "gpt-6.1-sol"
+    OPENAI_CHAT_MODEL: str = "gpt-6-luna"
+    # GPT-6 models default to medium effort, whose reasoning tokens count against
+    # max_completion_tokens and can leave the answer empty. gpt-6-luna accepts
+    # none; gpt-6.1-sol starts at low. Leave empty for gpt-4o and other models
+    # without reasoning support.
+    OPENAI_VISION_REASONING_EFFORT: str = "low"
+    OPENAI_CHAT_REASONING_EFFORT: str = "none"
 
     GEMINI_API_KEY: str = ""
     GEMINI_VISION_MODEL: str = "gemini-3.6-flash"
