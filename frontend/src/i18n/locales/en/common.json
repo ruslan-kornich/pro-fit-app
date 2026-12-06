@@ -17,7 +17,8 @@
     "delete": "Delete",
     "loadMore": "Load More",
     "refresh": "Refresh",
-    "retry": "Retry"
+    "retry": "Retry",
+    "confirm": "Confirm"
   },
   "units": {
     "kcal": "kcal",

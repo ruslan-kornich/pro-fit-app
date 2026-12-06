@@ -41,7 +41,11 @@
     "ingredients": "Ingredients",
     "deleteSuccess": "Entry deleted",
     "deleteFailed": "Failed to delete entry",
-    "loadFailed": "Failed to load history"
+    "loadFailed": "Failed to load history",
+    "deleteDialog": {
+      "title": "Delete this entry?",
+      "message": "Its calories will be removed from that day."
+    }
   },
   "photo": {
     "dragAndDrop": "Drag and drop a photo here, or",

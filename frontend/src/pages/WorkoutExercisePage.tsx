@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Loading from '../components/Loading';
+import { useConfirm } from '../components/ConfirmDialog';
 import { addSet, deleteSet, getLastExerciseResult, getWorkout, updateSet } from '../api/workouts';
 import { useActiveWorkout } from '../features/workouts/ActiveWorkoutContext';
 import {
@@ -23,6 +24,7 @@ function describeSet(workoutSet: Pick<WorkoutSet, 'reps' | 'weight_kg'>): string
 export default function WorkoutExercisePage() {
   const { workoutId = '', workoutExerciseId = '' } = useParams<{ workoutId: string; workoutExerciseId: string }>();
   const { t } = useTranslation('workouts');
+  const confirm = useConfirm();
   const exerciseName = useExerciseName();
   const { syncWorkout } = useActiveWorkout();
   const [workout, setWorkout] = useState<Workout | null>(null);
@@ -132,8 +134,12 @@ export default function WorkoutExercisePage() {
     setWeightInput(workoutSet.weight_kg !== null ? String(workoutSet.weight_kg) : '');
   };
 
-  const handleDeleteSet = (setId: string) => {
-    if (window.confirm(t('exercise.deleteSetConfirm'))) {
+  const handleDeleteSet = async (setId: string) => {
+    const confirmed = await confirm({
+      title: t('exercise.deleteSetDialog.title'),
+      message: t('exercise.deleteSetDialog.message'),
+    });
+    if (confirmed) {
       runAction(() => deleteSet(setId), resetEntry);
     }
   };

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useConfirm } from '../components/ConfirmDialog';
 import { useDateContext } from '../context/DateContext';
 import { useDaysWithEntries } from '../hooks/useDaysWithEntries';
 import Card from '../components/Card';
@@ -15,6 +16,7 @@ import SettingsLink from '../components/SettingsLink';
 
 export default function HistoryPage() {
   const { t, i18n } = useTranslation('food');
+  const confirm = useConfirm();
   const { t: tCommon } = useTranslation('common');
   const { t: tDashboard } = useTranslation('dashboard');
   const { selectedDate, setSelectedDate, isToday, displayDate } = useDateContext();
@@ -102,6 +104,13 @@ export default function HistoryPage() {
   };
 
   const handleDelete = async (entryId: string) => {
+    const confirmed = await confirm({
+      title: t('history.deleteDialog.title'),
+      message: t('history.deleteDialog.message'),
+    });
+    if (!confirmed) {
+      return;
+    }
     setDeleting(entryId);
     try {
       await deleteFoodEntry(entryId);

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Loading from '../components/Loading';
+import { useConfirm } from '../components/ConfirmDialog';
 import {
   addWorkoutExercise,
   deleteWorkout,
@@ -33,6 +34,7 @@ const ABANDONED_AFTER_SECONDS = 12 * 60 * 60;
 export default function WorkoutDetailPage() {
   const { workoutId = '' } = useParams<{ workoutId: string }>();
   const { t, i18n } = useTranslation('workouts');
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const exerciseName = useExerciseName();
   const durationLabel = useDurationLabel();
@@ -86,7 +88,14 @@ export default function WorkoutDetailPage() {
   };
 
   const handleDelete = async (skipConfirm = false) => {
-    if (!skipConfirm && !window.confirm(t('detail.deleteConfirm'))) {
+    if (
+      !skipConfirm &&
+      !(await confirm({
+        title: t('detail.deleteDialog.title'),
+        message: t('detail.deleteDialog.message'),
+        confirmLabel: t('detail.deleteDialog.confirm'),
+      }))
+    ) {
       return;
     }
     await runAction(async () => {
@@ -102,8 +111,13 @@ export default function WorkoutDetailPage() {
       applyWorkout(await finishWorkout(workoutId));
     } catch (error) {
       if (getErrorStatus(error) === 422) {
-        if (window.confirm(t('detail.emptyWorkoutConfirm'))) {
-          setBusy(false);
+        setBusy(false);
+        const confirmed = await confirm({
+          title: t('detail.emptyWorkoutDialog.title'),
+          message: t('detail.emptyWorkoutDialog.message'),
+          confirmLabel: t('detail.emptyWorkoutDialog.confirm'),
+        });
+        if (confirmed) {
           await handleDelete(true);
           return;
         }
@@ -126,7 +140,12 @@ export default function WorkoutDetailPage() {
   };
 
   const handleRemoveBlock = async (workoutExerciseId: string) => {
-    if (!window.confirm(t('detail.removeExerciseConfirm'))) {
+    const confirmed = await confirm({
+      title: t('detail.removeExerciseDialog.title'),
+      message: t('detail.removeExerciseDialog.message'),
+      confirmLabel: t('detail.removeExerciseDialog.confirm'),
+    });
+    if (!confirmed) {
       return;
     }
     await runAction(async () => applyWorkout(await removeWorkoutExercise(workoutId, workoutExerciseId)));
