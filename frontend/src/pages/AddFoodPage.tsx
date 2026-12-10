@@ -11,6 +11,7 @@ import { analyzePhotoDetailed, createFoodEntry, createFoodEntryWithIngredients }
 import { toast } from '../utils/toast';
 import type { DishAnalysisResponse, FoodItemAnalysis, NutritionSearchResult } from '../types/food';
 import { cn } from '../utils/cn';
+import { formatNutrientTotal } from '../utils/formatters';
 
 type Tab = 'photo' | 'search' | 'manual';
 
@@ -93,10 +94,10 @@ export default function AddFoodPage() {
       const totalGrams = selectedItems.reduce((sum, item) => sum + (item.grams || 0), 0);
 
       setCalories(totalCalories.toString());
-      setProtein(totalProtein.toString());
-      setFat(totalFat.toString());
-      setCarbs(totalCarbs.toString());
-      setGrams(totalGrams.toString());
+      setProtein(formatNutrientTotal(totalProtein));
+      setFat(formatNutrientTotal(totalFat));
+      setCarbs(formatNutrientTotal(totalCarbs));
+      setGrams(formatNutrientTotal(totalGrams));
 
       return updated;
     });
@@ -127,10 +128,10 @@ export default function AddFoodPage() {
       const totalGrams = selectedItems.reduce((sum, i) => sum + (i.grams || 0), 0);
 
       setCalories(totalCalories.toString());
-      setProtein(totalProtein.toFixed(1));
-      setFat(totalFat.toFixed(1));
-      setCarbs(totalCarbs.toFixed(1));
-      setGrams(totalGrams.toFixed(1));
+      setProtein(formatNutrientTotal(totalProtein));
+      setFat(formatNutrientTotal(totalFat));
+      setCarbs(formatNutrientTotal(totalCarbs));
+      setGrams(formatNutrientTotal(totalGrams));
 
       return updated;
     });

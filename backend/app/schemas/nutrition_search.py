@@ -1,13 +1,15 @@
 from pydantic import BaseModel
 
+from app.schemas.types import NutrientValue
+
 
 class NutritionSearchResult(BaseModel):
     name: str
-    calories: float
-    protein_g: float
-    fat_total_g: float
-    carbohydrates_total_g: float
-    serving_size_g: float
+    calories: NutrientValue
+    protein_g: NutrientValue
+    fat_total_g: NutrientValue
+    carbohydrates_total_g: NutrientValue
+    serving_size_g: NutrientValue
 
 
 class NutritionSearchResponse(BaseModel):

@@ -2,13 +2,15 @@ from datetime import date
 
 from pydantic import BaseModel
 
+from app.schemas.types import NutrientValue
+
 
 class DailyStatsSummary(BaseModel):
     date: date
     calories: int
-    protein: float
-    fat: float
-    carbs: float
+    protein: NutrientValue
+    fat: NutrientValue
+    carbs: NutrientValue
     goal: int | None = None
     entries_count: int
 
@@ -19,10 +21,10 @@ class WeightDataPoint(BaseModel):
 
 
 class MacroAverages(BaseModel):
-    calories: float
-    protein: float
-    fat: float
-    carbs: float
+    calories: NutrientValue
+    protein: NutrientValue
+    fat: NutrientValue
+    carbs: NutrientValue
 
 
 class WorkoutPeriodStats(BaseModel):

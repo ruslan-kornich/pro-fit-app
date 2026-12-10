@@ -3,43 +3,45 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
+from app.schemas.types import NutrientValue
+
 
 class FoodAnalysisResponse(BaseModel):
     name: str
     calories: int
-    protein: float | None = None
-    fat: float | None = None
-    carbs: float | None = None
-    grams: float | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    grams: NutrientValue | None = None
     confidence: float | None = None
 
 
 class FoodEntryCreate(BaseModel):
     name: str
     calories: int
-    protein: float | None = None
-    fat: float | None = None
-    carbs: float | None = None
-    grams: float | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    grams: NutrientValue | None = None
     photo_url: str | None = None
 
 
 class IngredientCreate(BaseModel):
     name: str
     calories: int
-    protein: float | None = None
-    fat: float | None = None
-    carbs: float | None = None
-    grams: float | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    grams: NutrientValue | None = None
 
 
 class FoodEntryWithIngredientsCreate(BaseModel):
     name: str
     calories: int
-    protein: float | None = None
-    fat: float | None = None
-    carbs: float | None = None
-    grams: float | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    grams: NutrientValue | None = None
     photo_url: str | None = None
     ingredients: list[IngredientCreate] = []
 
@@ -48,10 +50,10 @@ class IngredientResponse(BaseModel):
     id: UUID
     name: str
     calories: int
-    protein: float | None = None
-    fat: float | None = None
-    carbs: float | None = None
-    grams: float | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    grams: NutrientValue | None = None
 
     class Config:
         from_attributes = True
@@ -63,10 +65,10 @@ class FoodEntryResponse(BaseModel):
     parent_id: UUID | None = None
     name: str
     calories: int
-    protein: float | None = None
-    fat: float | None = None
-    carbs: float | None = None
-    grams: float | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    grams: NutrientValue | None = None
     photo_url: str | None = None
     created_at: datetime
     updated_at: datetime
@@ -79,9 +81,9 @@ class FoodEntryResponse(BaseModel):
 class DailyStatsResponse(BaseModel):
     date: date
     total_calories: int
-    total_protein: float
-    total_fat: float
-    total_carbs: float
+    total_protein: NutrientValue
+    total_fat: NutrientValue
+    total_carbs: NutrientValue
     remaining_calories: int | None = None
     calorie_goal: int | None = None
     entries_count: int
@@ -106,10 +108,10 @@ class FoodItemAnalysis(BaseModel):
 
     name: str
     calories: int
-    protein: float | None = None
-    fat: float | None = None
-    carbs: float | None = None
-    grams: float | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    grams: NutrientValue | None = None
 
 
 class DishAnalysisResponse(BaseModel):
@@ -117,10 +119,10 @@ class DishAnalysisResponse(BaseModel):
 
     dish_name: str
     total_calories: int
-    total_grams: float
-    total_protein: float
-    total_fat: float
-    total_carbs: float
+    total_grams: NutrientValue
+    total_protein: NutrientValue
+    total_fat: NutrientValue
+    total_carbs: NutrientValue
     items: list[FoodItemAnalysis]
     confidence: float | None = None
 

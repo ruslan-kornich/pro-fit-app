@@ -30,3 +30,7 @@ export function formatCalories(calories: number): string {
 export function formatGrams(grams: number): string {
   return `${grams.toFixed(1)}g`;
 }
+
+export function formatNutrientTotal(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
