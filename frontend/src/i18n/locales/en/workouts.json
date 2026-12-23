@@ -77,6 +77,26 @@
       "message": "This cannot be undone."
     }
   },
+  "animation": {
+    "label": "Exercise animation",
+    "pause": "Pause animation",
+    "play": "Play animation",
+    "muscles": {
+      "chest": "Chest",
+      "lats": "Lats",
+      "upperBack": "Upper back",
+      "lowerBack": "Lower back",
+      "shoulders": "Shoulders",
+      "biceps": "Biceps",
+      "triceps": "Triceps",
+      "forearms": "Forearms",
+      "abs": "Abs",
+      "glutes": "Glutes",
+      "quads": "Quads",
+      "hamstrings": "Hamstrings",
+      "calves": "Calves"
+    }
+  },
   "picker": {
     "title": "Choose exercise",
     "search": "Search exercises",

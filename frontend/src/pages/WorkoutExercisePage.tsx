@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
@@ -7,6 +7,7 @@ import Loading from '../components/Loading';
 import { useConfirm } from '../components/ConfirmDialog';
 import { addSet, deleteSet, getLastExerciseResult, getWorkout, updateSet } from '../api/workouts';
 import { useActiveWorkout } from '../features/workouts/ActiveWorkoutContext';
+import { EXERCISE_ANIMATIONS } from '../features/workouts/animation/exerciseAnimations';
 import {
   formatShortClock,
   parseRepsInput,
@@ -16,6 +17,8 @@ import { useElapsedSeconds } from '../features/workouts/useElapsedSeconds';
 import { useExerciseName } from '../features/workouts/useExerciseName';
 import { toast } from '../utils/toast';
 import type { LastExerciseResult, Workout, WorkoutSet } from '../types/workouts';
+
+const ExerciseAnimation = lazy(() => import('../features/workouts/animation/ExerciseAnimation'));
 
 function describeSet(workoutSet: Pick<WorkoutSet, 'reps' | 'weight_kg'>): string {
   return workoutSet.weight_kg !== null ? `${workoutSet.weight_kg} × ${workoutSet.reps}` : `${workoutSet.reps}`;
@@ -163,6 +166,7 @@ export default function WorkoutExercisePage() {
   }
 
   const finishedSets = block.sets.filter((workoutSet) => workoutSet.reps !== null);
+  const animation = block.exercise.is_custom ? undefined : EXERCISE_ANIMATIONS[block.exercise.name];
   const showEntryForm = Boolean(runningSet) || Boolean(editingSetId) || manualEntryOpen || !isActiveWorkout;
 
   const entryForm = (
@@ -201,6 +205,12 @@ export default function WorkoutExercisePage() {
           </p>
         )}
       </header>
+
+      {animation && (
+        <Suspense fallback={<div className="h-80 rounded-card bg-surface-100" />}>
+          <ExerciseAnimation definition={animation} />
+        </Suspense>
+      )}
 
       <Card className="space-y-2">
         {finishedSets.length === 0 && !runningSet && (
