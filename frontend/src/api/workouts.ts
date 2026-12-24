@@ -9,6 +9,7 @@ import type {
   WorkoutSummary,
   WorkoutUpdateInput,
 } from '../types/workouts';
+import type { WorkoutProgress, WorkoutRewards } from '../types/workoutProgress';
 
 const WORKOUTS_URL = '/workouts';
 
@@ -27,8 +28,18 @@ export async function getLastExerciseResult(exerciseId: string): Promise<LastExe
   return response.data;
 }
 
-export async function startWorkout(): Promise<Workout> {
-  const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/start`);
+export async function startWorkout(exerciseIds: string[] = []): Promise<Workout> {
+  const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/start`, { exercise_ids: exerciseIds });
+  return response.data;
+}
+
+export async function getWorkoutProgress(): Promise<WorkoutProgress> {
+  const response = await apiClient.get<WorkoutProgress>(`${WORKOUTS_URL}/progress`);
+  return response.data;
+}
+
+export async function getWorkoutRewards(workoutId: string): Promise<WorkoutRewards> {
+  const response = await apiClient.get<WorkoutRewards>(`${WORKOUTS_URL}/${workoutId}/rewards`);
   return response.data;
 }
 

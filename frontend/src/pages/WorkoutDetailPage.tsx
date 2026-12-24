@@ -14,6 +14,7 @@ import {
   removeWorkoutExercise,
   updateWorkout,
 } from '../api/workouts';
+import WorkoutRewardsCard from '../features/workouts/progress/WorkoutRewardsCard';
 import ExercisePickerModal from '../features/workouts/ExercisePickerModal';
 import { useActiveWorkout } from '../features/workouts/ActiveWorkoutContext';
 import { getErrorStatus } from '../features/workouts/apiErrors';
@@ -215,6 +216,8 @@ export default function WorkoutDetailPage() {
           })}
         </p>
       </header>
+
+      {!isActive && <WorkoutRewardsCard workout={workout} />}
 
       {isActive && (
         <Card className="text-center">

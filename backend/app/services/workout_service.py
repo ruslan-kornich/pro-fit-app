@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from uuid import UUID
 
@@ -70,12 +71,24 @@ class WorkoutService:
         workout.calories_source = source
         await self.session.commit()
 
-    async def start_workout(self, user_id: UUID) -> WorkoutResponse:
+    async def _ensure_exercises_visible(self, user_id: UUID, exercise_ids: set[UUID]) -> None:
+        visible_exercises = await self.exercise_repository.get_visible_many(user_id, exercise_ids)
+        if len(visible_exercises) != len(exercise_ids):
+            raise NotFoundException("Exercise not found")
+
+    async def start_workout(self, user_id: UUID, exercise_ids: Sequence[UUID] = ()) -> WorkoutResponse:
         active = await self.workout_repository.get_active(user_id)
         if active is not None:
             raise active_workout_conflict(active.id)
 
+        if exercise_ids:
+            await self._ensure_exercises_visible(user_id, set(exercise_ids))
+
         workout = WorkoutModel(user_id=user_id, status=WorkoutStatus.IN_PROGRESS, started_at=utc_now())
+        workout.exercises = [
+            WorkoutExerciseModel(exercise_id=exercise_id, position=position)
+            for position, exercise_id in enumerate(exercise_ids)
+        ]
         self.session.add(workout)
         try:
             await self.session.commit()
@@ -236,10 +249,7 @@ class WorkoutService:
         return await self._workout_response(user_id, workout_id)
 
     async def create_past_workout(self, user_id: UUID, data: PastWorkoutCreate) -> WorkoutResponse:
-        exercise_ids = {item.exercise_id for item in data.exercises}
-        visible_exercises = await self.exercise_repository.get_visible_many(user_id, exercise_ids)
-        if len(visible_exercises) != len(exercise_ids):
-            raise NotFoundException("Exercise not found")
+        await self._ensure_exercises_visible(user_id, {item.exercise_id for item in data.exercises})
 
         workout = WorkoutModel(
             user_id=user_id,

@@ -11,7 +11,7 @@ import {
   SkinnedMesh,
   Vector3,
 } from 'three';
-import type { ExerciseAnimationDefinition, Pose } from './exerciseAnimations';
+import type { ExerciseAnimationDefinition, LegPose, Pose } from './exerciseAnimations';
 import { CENTRAL_BONES, MUSCLES, REST_JOINTS, SIDE_BONES, sideBoneIndex } from './restSkeleton';
 import type { Muscle, SideBone, Vector3Tuple } from './restSkeleton';
 
@@ -27,6 +27,7 @@ const X_AXIS = new Vector3(1, 0, 0);
 const FORWARD = new Vector3(0, 0, 1);
 const BACKWARD = new Vector3(0, 0, -1);
 const DOWN = new Vector3(0, -1, 0);
+const INWARD: Vector3Tuple = [-1, 0, 0];
 
 const JOINT_BY_BONE: Record<SideBone, Vector3Tuple> = {
   deltoid: REST_JOINTS.shoulder,
@@ -67,6 +68,12 @@ function rotationBetween(
   return new Quaternion().setFromRotationMatrix(rotation);
 }
 
+/** Part of `bendDirection` across the root-target line: unlike the raw hint it never lines up with a bent segment. */
+function acrossLimb(root: Vector3, target: Vector3, bendDirection: Vector3): Vector3 {
+  const direction = target.clone().sub(root).normalize();
+  return bendDirection.clone().addScaledVector(direction, -bendDirection.dot(direction)).normalize();
+}
+
 /** Middle joint of a two-segment limb, bent towards `bendDirection`. */
 function solveMiddleJoint(
   root: Vector3,
@@ -81,29 +88,56 @@ function solveMiddleJoint(
   target.copy(root).addScaledVector(direction, distance);
   const along = (upperLength ** 2 - lowerLength ** 2 + distance ** 2) / (2 * distance);
   const height = Math.sqrt(Math.max(upperLength ** 2 - along ** 2, 0));
-  const bend = bendDirection.clone().addScaledVector(direction, -bendDirection.dot(direction)).normalize();
+  const bend = acrossLimb(root, target, bendDirection);
   return root.clone().addScaledVector(direction, along).addScaledVector(bend, height);
 }
 
-export function interpolatePose(start: Pose, end: Pose, progress: number): Pose {
+function mixDirections(from: Vector3Tuple, to: Vector3Tuple, progress: number): Vector3 {
+  const direction = new Vector3(...from).normalize();
+  const rotation = new Quaternion().setFromUnitVectors(direction, new Vector3(...to).normalize());
+  return direction.applyQuaternion(new Quaternion().slerp(rotation, progress));
+}
+
+function swingAround(pivot: Vector3Tuple, from: Vector3Tuple, to: Vector3Tuple, progress: number): Vector3Tuple {
+  const pivotPoint = new Vector3(...pivot);
+  const fromOffset = new Vector3(...from).sub(pivotPoint);
+  const toOffset = new Vector3(...to).sub(pivotPoint);
+  const radius = MathUtils.lerp(fromOffset.length(), toOffset.length(), progress);
+  return mixDirections(fromOffset.toArray(), toOffset.toArray(), progress)
+    .multiplyScalar(radius)
+    .add(pivotPoint)
+    .toArray();
+}
+
+export function interpolatePose(definition: ExerciseAnimationDefinition, progress: number): Pose {
+  const { start, end, gripPivot, anklePivot } = definition;
   const mix = (from: number, to: number) => MathUtils.lerp(from, to, progress);
   const mixVector = (from: Vector3Tuple, to: Vector3Tuple): Vector3Tuple => [
     mix(from[0], to[0]),
     mix(from[1], to[1]),
     mix(from[2], to[2]),
   ];
+  const mixLeg = (from: LegPose, to: LegPose): LegPose => ({
+    ankle: anklePivot ? swingAround(anklePivot, from.ankle, to.ankle, progress) : mixVector(from.ankle, to.ankle),
+    kneeDirection: mixVector(from.kneeDirection, to.kneeDirection),
+    footPitch: mix(from.footPitch, to.footPitch),
+  });
   return {
+    ...mixLeg(start, end),
     pelvis: mixVector(start.pelvis, end.pelvis),
     pelvisPitch: mix(start.pelvisPitch, end.pelvisPitch),
     spineFlexion: mix(start.spineFlexion, end.spineFlexion),
     neckFlexion: mix(start.neckFlexion, end.neckFlexion),
     shoulderLift: mix(start.shoulderLift, end.shoulderLift),
-    grip: mixVector(start.grip, end.grip),
-    handDirection: mixVector(start.handDirection, end.handDirection),
+    grip: gripPivot ? swingAround(gripPivot, start.grip, end.grip, progress) : mixVector(start.grip, end.grip),
+    handDirection: mixDirections(start.handDirection, end.handDirection, progress).toArray(),
+    thumbDirection: mixDirections(
+      start.thumbDirection ?? INWARD,
+      end.thumbDirection ?? INWARD,
+      progress
+    ).toArray(),
     elbowDirection: mixVector(start.elbowDirection, end.elbowDirection),
-    ankle: mixVector(start.ankle, end.ankle),
-    kneeDirection: mixVector(start.kneeDirection, end.kneeDirection),
-    footPitch: mix(start.footPitch, end.footPitch),
+    rightLeg: start.rightLeg && end.rightLeg && mixLeg(start.rightLeg, end.rightLeg),
     footTurnout: mix(start.footTurnout, end.footTurnout),
   };
 }
@@ -151,6 +185,8 @@ export class Mannequin {
   readonly mesh: SkinnedMesh<BufferGeometry, MeshStandardMaterial>;
   /** Midpoint between the fists after the last `applyPose`. */
   readonly gripCenter = new Vector3();
+  /** Left and right fists; the handle rotation turns the X axis along the held handle. */
+  readonly grips = [0, 1].map(() => ({ position: new Vector3(), handleRotation: new Quaternion() }));
   private readonly bones: Bone[];
 
   constructor(
@@ -203,12 +239,13 @@ export class Mannequin {
 
       const shoulder = onChest(sideVector(REST_JOINTS.shoulder, side).add(new Vector3(0, pose.shoulderLift, 0)));
       const handDirection = sideVector(pose.handDirection, side).normalize();
-      const thumbDirection = new Vector3(-side, 0, 0);
+      const thumbDirection = sideVector(pose.thumbDirection ?? INWARD, side);
       const elbowDirection = sideVector(pose.elbowDirection, side).normalize();
       let grip = sideVector(pose.grip, side);
       if (gripSpace === 'chest') {
         grip = onChest(grip);
         handDirection.applyQuaternion(chestRotation);
+        thumbDirection.applyQuaternion(chestRotation);
         elbowDirection.applyQuaternion(chestRotation);
       }
       thumbDirection.addScaledVector(handDirection, -thumbDirection.dot(handDirection)).normalize();
@@ -218,36 +255,42 @@ export class Mannequin {
         .addScaledVector(handDirection, -FIST_FORWARD_OFFSET)
         .addScaledVector(palmDirection, -FIST_PALM_OFFSET);
       const elbow = solveMiddleJoint(shoulder, wrist, elbowDirection, UPPER_ARM_LENGTH, FOREARM_LENGTH);
+      const elbowBend = acrossLimb(shoulder, wrist, elbowDirection);
       const upperArmDirection = elbow.clone().sub(shoulder).normalize();
       const forearmDirection = wrist.clone().sub(elbow).normalize();
 
       const restArmDirection = new Vector3(side, 0, 0);
-      const upperArmRotation = rotationBetween(restArmDirection, BACKWARD, upperArmDirection, elbowDirection);
+      const upperArmRotation = rotationBetween(restArmDirection, BACKWARD, upperArmDirection, elbowBend);
       const chestSpaceDirection = upperArmDirection.clone().applyQuaternion(chestRotation.clone().invert());
       const swingRotation = chestRotation
         .clone()
         .multiply(new Quaternion().setFromUnitVectors(restArmDirection, chestSpaceDirection));
       setSideBone('deltoid', shoulder, swingRotation.slerp(upperArmRotation, 0.4));
       setSideBone('upperArm', shoulder, upperArmRotation);
-      setSideBone('forearm', elbow, rotationBetween(restArmDirection, BACKWARD, forearmDirection, elbowDirection));
+      setSideBone('forearm', elbow, rotationBetween(restArmDirection, BACKWARD, forearmDirection, elbowBend));
       setSideBone('hand', wrist, rotationBetween(restArmDirection, FORWARD, handDirection, thumbDirection));
       this.gripCenter.addScaledVector(grip, 0.5);
+      const heldGrip = this.grips[side === 1 ? 0 : 1];
+      heldGrip.position.copy(grip);
+      heldGrip.handleRotation.setFromUnitVectors(X_AXIS, thumbDirection);
 
       const hip = onPelvis(sideVector(REST_JOINTS.hip, side));
-      const kneeDirection = sideVector(pose.kneeDirection, side).normalize();
-      let ankle = sideVector(pose.ankle, side);
+      const leg = side === -1 && pose.rightLeg ? pose.rightLeg : pose;
+      const kneeDirection = sideVector(leg.kneeDirection, side).normalize();
+      let ankle = sideVector(leg.ankle, side);
       if (ankleSpace === 'pelvis') {
         ankle = onPelvis(ankle);
         kneeDirection.applyQuaternion(pelvisRotation);
       }
       const knee = solveMiddleJoint(hip, ankle, kneeDirection, THIGH_LENGTH, SHIN_LENGTH);
-      setSideBone('thigh', hip, rotationBetween(DOWN, FORWARD, knee.clone().sub(hip), kneeDirection));
-      setSideBone('shin', knee, rotationBetween(DOWN, FORWARD, ankle.clone().sub(knee), kneeDirection));
+      const kneeBend = acrossLimb(hip, ankle, kneeDirection);
+      setSideBone('thigh', hip, rotationBetween(DOWN, FORWARD, knee.clone().sub(hip), kneeBend));
+      setSideBone('shin', knee, rotationBetween(DOWN, FORWARD, ankle.clone().sub(knee), kneeBend));
       const turnout = new Quaternion().setFromAxisAngle(
         new Vector3(0, side, 0),
         MathUtils.degToRad(pose.footTurnout)
       );
-      setSideBone('foot', ankle, turnout.multiply(pitchRotation(pose.footPitch)));
+      setSideBone('foot', ankle, turnout.multiply(pitchRotation(leg.footPitch)));
     }
   }
 

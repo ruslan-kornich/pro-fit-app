@@ -5,12 +5,12 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import Loading from '../components/Loading';
 import SettingsLink from '../components/SettingsLink';
-import { listWorkouts, startWorkout } from '../api/workouts';
-import { useActiveWorkout } from '../features/workouts/ActiveWorkoutContext';
-import { getActiveWorkoutIdFromConflict } from '../features/workouts/apiErrors';
+import { getWorkoutProgress, listWorkouts } from '../api/workouts';
 import { dateLocale } from '../features/workouts/formatters';
+import LevelCard from '../features/workouts/progress/LevelCard';
 import { useDurationLabel } from '../features/workouts/useDurationLabel';
-import { toast } from '../utils/toast';
+import { useStartWorkout } from '../features/workouts/useStartWorkout';
+import type { WorkoutProgress } from '../types/workoutProgress';
 import type { WorkoutSummary } from '../types/workouts';
 
 const WEEK_MILLISECONDS = 7 * 24 * 60 * 60 * 1000;
@@ -20,11 +20,11 @@ export default function WorkoutsPage() {
   const { t: tCommon } = useTranslation('common');
   const navigate = useNavigate();
   const durationLabel = useDurationLabel();
-  const { activeWorkout, syncWorkout } = useActiveWorkout();
+  const { start, starting, activeWorkout } = useStartWorkout();
+  const [progress, setProgress] = useState<WorkoutProgress | null>(null);
   const [workouts, setWorkouts] = useState<WorkoutSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [starting, setStarting] = useState(false);
 
   const loadWorkouts = useCallback(async () => {
     setLoading(true);
@@ -40,6 +40,9 @@ export default function WorkoutsPage() {
 
   useEffect(() => {
     loadWorkouts();
+    getWorkoutProgress()
+      .then(setProgress)
+      .catch(() => setProgress(null));
   }, [loadWorkouts]);
 
   const weekSummary = useMemo(() => {
@@ -54,28 +57,6 @@ export default function WorkoutsPage() {
     };
   }, [workouts]);
 
-  const handleStart = async () => {
-    if (activeWorkout) {
-      navigate(`/workouts/${activeWorkout.id}`);
-      return;
-    }
-    setStarting(true);
-    try {
-      const workout = await startWorkout();
-      syncWorkout(workout);
-      navigate(`/workouts/${workout.id}`);
-    } catch (error) {
-      const existingWorkoutId = getActiveWorkoutIdFromConflict(error);
-      if (existingWorkoutId) {
-        navigate(`/workouts/${existingWorkoutId}`);
-      } else {
-        toast.error(t('errors.generic'));
-      }
-    } finally {
-      setStarting(false);
-    }
-  };
-
   const locale = dateLocale(i18n.language);
 
   return (
@@ -88,8 +69,14 @@ export default function WorkoutsPage() {
         <SettingsLink />
       </header>
 
-      <Button className="w-full" size="lg" onClick={handleStart} loading={starting}>
+      {progress && <LevelCard progress={progress} onClick={() => navigate('/workouts/progress')} />}
+
+      <Button className="w-full" size="lg" onClick={() => start()} loading={starting}>
         {activeWorkout ? t('continue') : t('start')}
+      </Button>
+
+      <Button variant="outline" className="w-full" onClick={() => navigate('/workouts/home')}>
+        🏠 {t('home.title')}
       </Button>
 
       <Card>

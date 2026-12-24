@@ -51,6 +51,15 @@ BUILTIN_EXERCISES: list[tuple[str, str]] = [
     ("russian_twist", "core"),
     ("burpees", "full_body"),
     ("kettlebell_swing", "full_body"),
+    ("dumbbell_floor_press", "chest"),
+    ("bent_over_dumbbell_row", "back"),
+    ("bodyweight_squat", "legs"),
+    ("goblet_squat", "legs"),
+    ("dumbbell_romanian_deadlift", "legs"),
+    ("glute_bridge", "legs"),
+    ("standing_dumbbell_press", "shoulders"),
+    ("dumbbell_triceps_extension", "arms"),
+    ("lying_leg_raise", "core"),
 ]
 
 

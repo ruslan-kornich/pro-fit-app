@@ -123,6 +123,72 @@
     "generic": "Something went wrong. Please try again.",
     "notFound": "Workout not found"
   },
+  "home": {
+    "title": "Home workouts",
+    "subtitle": "Dumbbells and bodyweight. Tap an exercise to see it in 3D.",
+    "hint": "3 sets of 10–15 reps, 60–90 seconds of rest between sets",
+    "programs": {
+      "fullBody": "Full body",
+      "upperBody": "Arms, chest, back",
+      "legs": "Legs and glutes",
+      "core": "Abs express"
+    }
+  },
+  "progress": {
+    "title": "My progress",
+    "level": "Level {{level}}",
+    "experienceOf": "{{earned}} / {{total}} XP",
+    "weekStreak": "Week streak: {{weeks}}",
+    "weekGoal": "This week: {{done}} of {{goal}}",
+    "rules": "Every rep gives 1 XP, dumbbells give more, and each finished workout adds 20 XP. Two workouts a week keep the streak.",
+    "muscles": "Muscle levels",
+    "achievementsTitle": "Achievements",
+    "completed": "All tiers completed",
+    "earned": "+{{experience}} XP",
+    "levelUp": "Level {{level}}!",
+    "muscleGroups": {
+      "chest": "Chest",
+      "back": "Back",
+      "legs": "Legs",
+      "shoulders": "Shoulders",
+      "arms": "Arms",
+      "core": "Abs"
+    },
+    "achievements": {
+      "workouts": {
+        "title": "Regular",
+        "goal": "Workouts finished: {{target}}"
+      },
+      "week_streak": {
+        "title": "Unstoppable",
+        "goal": "Weeks in a row: {{target}}"
+      },
+      "push_ups": {
+        "title": "Push-up master",
+        "goal": "Push-ups in total: {{target}}"
+      },
+      "push_up_record": {
+        "title": "In one go",
+        "goal": "Push-ups in one set: {{target}}"
+      },
+      "squats": {
+        "title": "Steel legs",
+        "goal": "Squats in total: {{target}}"
+      },
+      "core_reps": {
+        "title": "Six-pack",
+        "goal": "Ab reps in total: {{target}}"
+      },
+      "volume_kg": {
+        "title": "Heavy lifter",
+        "goal": "Total lifted, kg: {{target}}"
+      },
+      "balanced_week": {
+        "title": "All-rounder",
+        "goal": "Muscle groups in one week: {{target}}"
+      }
+    }
+  },
   "catalog": {
     "bench_press": "Bench press",
     "incline_bench_press": "Incline bench press",
@@ -165,6 +231,15 @@
     "hanging_leg_raise": "Hanging leg raise",
     "russian_twist": "Russian twist",
     "burpees": "Burpees",
-    "kettlebell_swing": "Kettlebell swing"
+    "kettlebell_swing": "Kettlebell swing",
+    "dumbbell_floor_press": "Dumbbell floor press",
+    "bent_over_dumbbell_row": "Bent-over two-dumbbell row",
+    "bodyweight_squat": "Bodyweight squat",
+    "goblet_squat": "Goblet squat",
+    "dumbbell_romanian_deadlift": "Dumbbell Romanian deadlift",
+    "glute_bridge": "Glute bridge",
+    "standing_dumbbell_press": "Standing dumbbell press",
+    "dumbbell_triceps_extension": "Overhead dumbbell triceps extension",
+    "lying_leg_raise": "Lying leg raise"
   }
 }

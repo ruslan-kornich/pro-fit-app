@@ -75,6 +75,10 @@ class WorkoutSetResponse(BaseModel):
     duration_seconds: int | None = None
 
 
+class WorkoutStart(BaseModel):
+    exercise_ids: list[UUID] = Field(default_factory=list, max_length=50)
+
+
 class WorkoutExerciseAdd(BaseModel):
     exercise_id: UUID
 

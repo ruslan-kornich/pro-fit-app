@@ -123,6 +123,72 @@
     "generic": "Щось пішло не так. Спробуйте ще раз.",
     "notFound": "Тренування не знайдено"
   },
+  "home": {
+    "title": "Домашні тренування",
+    "subtitle": "Гантелі та власна вага. Натисніть на вправу, щоб побачити її в 3D.",
+    "hint": "3 підходи по 10–15 повторень, відпочинок 60–90 секунд",
+    "programs": {
+      "fullBody": "Усе тіло",
+      "upperBody": "Руки, груди, спина",
+      "legs": "Ноги й сідниці",
+      "core": "Прес-експрес"
+    }
+  },
+  "progress": {
+    "title": "Мій прогрес",
+    "level": "Рівень {{level}}",
+    "experienceOf": "{{earned}} / {{total}} XP",
+    "weekStreak": "Серія тижнів: {{weeks}}",
+    "weekGoal": "Цього тижня: {{done}} з {{goal}}",
+    "rules": "Кожне повторення дає 1 XP, з гантелями більше, а завершене тренування додає 20 XP. Два тренування на тиждень зберігають серію.",
+    "muscles": "Рівні м’язів",
+    "achievementsTitle": "Досягнення",
+    "completed": "Усі рівні пройдено",
+    "earned": "+{{experience}} XP",
+    "levelUp": "Рівень {{level}}!",
+    "muscleGroups": {
+      "chest": "Груди",
+      "back": "Спина",
+      "legs": "Ноги",
+      "shoulders": "Плечі",
+      "arms": "Руки",
+      "core": "Прес"
+    },
+    "achievements": {
+      "workouts": {
+        "title": "Стабільність",
+        "goal": "Завершено тренувань: {{target}}"
+      },
+      "week_streak": {
+        "title": "Незупинність",
+        "goal": "Тижнів поспіль: {{target}}"
+      },
+      "push_ups": {
+        "title": "Майстерність віджимань",
+        "goal": "Усього віджимань: {{target}}"
+      },
+      "push_up_record": {
+        "title": "На одному диханні",
+        "goal": "Віджимань за підхід: {{target}}"
+      },
+      "squats": {
+        "title": "Сталеві ноги",
+        "goal": "Усього присідань: {{target}}"
+      },
+      "core_reps": {
+        "title": "Шість кубиків",
+        "goal": "Повторень на прес: {{target}}"
+      },
+      "volume_kg": {
+        "title": "Важка вага",
+        "goal": "Усього піднято, кг: {{target}}"
+      },
+      "balanced_week": {
+        "title": "Гармонія",
+        "goal": "Груп м’язів за тиждень: {{target}}"
+      }
+    }
+  },
   "catalog": {
     "bench_press": "Жим лежачи",
     "incline_bench_press": "Жим лежачи на похилій лаві",
@@ -165,6 +231,15 @@
     "hanging_leg_raise": "Підйоми ніг у висі",
     "russian_twist": "Російські скручування",
     "burpees": "Берпі",
-    "kettlebell_swing": "Махи гирею"
+    "kettlebell_swing": "Махи гирею",
+    "dumbbell_floor_press": "Жим гантелей лежачи на підлозі",
+    "bent_over_dumbbell_row": "Тяга двох гантелей у нахилі",
+    "bodyweight_squat": "Присідання без ваги",
+    "goblet_squat": "Присідання з гантеллю",
+    "dumbbell_romanian_deadlift": "Румунська тяга з гантелями",
+    "glute_bridge": "Сідничний місток",
+    "standing_dumbbell_press": "Жим гантелей стоячи",
+    "dumbbell_triceps_extension": "Розгинання рук із гантелями над головою",
+    "lying_leg_raise": "Підйоми ніг лежачи"
   }
 }

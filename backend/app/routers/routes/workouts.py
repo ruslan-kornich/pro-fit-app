@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.db import get_db
 from app.config.jwt import get_current_user_id
+from app.schemas.workout_progress import WorkoutProgressResponse, WorkoutRewardsResponse
 from app.schemas.workouts import (
     ExerciseCreate,
     ExerciseResponse,
@@ -17,9 +18,11 @@ from app.schemas.workouts import (
     WorkoutResponse,
     WorkoutSetCreate,
     WorkoutSetUpdate,
+    WorkoutStart,
     WorkoutUpdate,
 )
 from app.services.exercise_service import ExerciseService
+from app.services.workout_progress_service import WorkoutProgressService
 from app.services.workout_service import WorkoutService
 
 router = APIRouter(prefix="/workouts", tags=["Workouts"])
@@ -73,10 +76,11 @@ async def get_last_exercise_result(
 
 @router.post("/start", response_model=WorkoutResponse, status_code=status.HTTP_201_CREATED)
 async def start_workout(
+    data: WorkoutStart | None = None,
     user_id: str = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    return await WorkoutService(db).start_workout(UUID(user_id))
+    return await WorkoutService(db).start_workout(UUID(user_id), data.exercise_ids if data else [])
 
 
 @router.get("/active", response_model=WorkoutResponse | None)
@@ -85,6 +89,23 @@ async def get_active_workout(
     db: AsyncSession = Depends(get_db),
 ):
     return await WorkoutService(db).get_active_workout(UUID(user_id))
+
+
+@router.get("/progress", response_model=WorkoutProgressResponse)
+async def get_workout_progress(
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    return await WorkoutProgressService(db).get_progress(UUID(user_id))
+
+
+@router.get("/{workout_id}/rewards", response_model=WorkoutRewardsResponse)
+async def get_workout_rewards(
+    workout_id: UUID,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    return await WorkoutProgressService(db).get_rewards(UUID(user_id), workout_id)
 
 
 @router.post(

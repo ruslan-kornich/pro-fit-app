@@ -50,6 +50,33 @@ export function createBarbell(): Group {
   return barbell;
 }
 
+const DUMBBELL_HEAD_PROFILE = [
+  [0, -0.034],
+  [0.04, -0.034],
+  [0.05, -0.024],
+  [0.05, 0.024],
+  [0.04, 0.034],
+  [0, 0.034],
+].map(([radius, height]) => new Vector2(radius, height));
+
+/** The handle runs along X and is centred on the grip. */
+export function createDumbbell(): Group {
+  const dumbbell = new Group();
+  const headMaterial = plateMaterial();
+  dumbbell.add(place(new CylinderGeometry(0.014, 0.014, 0.16, 20), steelMaterial(), [0, 0, 0], true));
+  for (const side of [1, -1]) {
+    dumbbell.add(place(new LatheGeometry(DUMBBELL_HEAD_PROFILE, 40), headMaterial, [side * 0.1, 0, 0], true));
+  }
+  return dumbbell;
+}
+
+function createMat(): Group {
+  const mat = new Group();
+  const material = new MeshStandardMaterial({ color: '#7f9cc9', roughness: 0.95 });
+  mat.add(place(new BoxGeometry(0.72, 0.015, 1.95), material, [0, 0.0075, 0]));
+  return mat;
+}
+
 function createBench(barRestPosition: Vector3Tuple): Group {
   const bench = new Group();
   const frame = frameMaterial();
@@ -88,5 +115,6 @@ function createPullUpBar([, barHeight, barDepth]: Vector3Tuple): Group {
 export function createScenery(scenery: ExerciseAnimationDefinition['scenery'], startPose: Pose): Group {
   if (scenery === 'bench') return createBench(startPose.grip);
   if (scenery === 'pullUpBar') return createPullUpBar(startPose.grip);
+  if (scenery === 'mat') return createMat();
   return new Group();
 }

@@ -1,5 +1,6 @@
 import {
   DirectionalLight,
+  Group,
   HemisphereLight,
   MathUtils,
   Mesh,
@@ -10,12 +11,13 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { createBarbell, createScenery } from './equipment';
+import { createBarbell, createDumbbell, createScenery } from './equipment';
 import type { ExerciseAnimationDefinition } from './exerciseAnimations';
 import { interpolatePose, Mannequin } from './mannequin';
 
 const MAX_PIXEL_RATIO = 2;
 const FIELD_OF_VIEW = 26;
+const DUMBBELL_COUNT = { none: 0, barbell: 0, singleDumbbell: 1, dumbbells: 2 };
 
 const ease = (progress: number) => (1 - Math.cos(Math.PI * progress)) / 2;
 
@@ -34,7 +36,8 @@ export class ExerciseScene {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 30);
   private readonly mannequin: Mannequin;
-  private readonly barbell;
+  private readonly barbell: Group | null;
+  private readonly dumbbells: Group[];
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -46,8 +49,9 @@ export class ExerciseScene {
     this.renderer.shadowMap.enabled = true;
 
     this.mannequin = new Mannequin(mannequinData, definition);
-    this.barbell = definition.hasBarbell ? createBarbell() : null;
-    this.scene.add(this.mannequin.mesh, createScenery(definition.scenery, definition.start));
+    this.barbell = definition.equipment === 'barbell' ? createBarbell() : null;
+    this.dumbbells = Array.from({ length: DUMBBELL_COUNT[definition.equipment] }, createDumbbell);
+    this.scene.add(this.mannequin.mesh, createScenery(definition.scenery, definition.start), ...this.dumbbells);
     if (this.barbell) {
       this.scene.add(this.barbell);
     }
@@ -62,9 +66,14 @@ export class ExerciseScene {
 
   /** `yawOffset` is the user's rotation in degrees on top of the default view. */
   render(seconds: number, yawOffset: number): void {
-    const { start, end, timing, camera } = this.definition;
-    this.mannequin.applyPose(interpolatePose(start, end, repetitionProgress(seconds, timing)));
+    const { timing, camera } = this.definition;
+    this.mannequin.applyPose(interpolatePose(this.definition, repetitionProgress(seconds, timing)));
     this.barbell?.position.copy(this.mannequin.gripCenter);
+    this.dumbbells.forEach((dumbbell, index) => {
+      const { position, handleRotation } = this.mannequin.grips[index];
+      dumbbell.position.copy(this.dumbbells.length === 1 ? this.mannequin.gripCenter : position);
+      dumbbell.quaternion.copy(handleRotation);
+    });
 
     const target = new Vector3(...camera.target);
     this.camera.position

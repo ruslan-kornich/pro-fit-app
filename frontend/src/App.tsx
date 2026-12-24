@@ -19,6 +19,8 @@ import WorkoutsPage from './pages/WorkoutsPage';
 import WorkoutDetailPage from './pages/WorkoutDetailPage';
 import WorkoutExercisePage from './pages/WorkoutExercisePage';
 import PastWorkoutPage from './pages/PastWorkoutPage';
+import HomeWorkoutsPage from './pages/HomeWorkoutsPage';
+import WorkoutProgressPage from './pages/WorkoutProgressPage';
 
 const UPDATE_INTERVAL = 60 * 60 * 1000;
 
@@ -83,6 +85,8 @@ export default function App() {
         <Route path="/statistics" element={<StatisticsPage />} />
         <Route path="/workouts" element={<WorkoutsPage />} />
         <Route path="/workouts/new" element={<PastWorkoutPage />} />
+        <Route path="/workouts/home" element={<HomeWorkoutsPage />} />
+        <Route path="/workouts/progress" element={<WorkoutProgressPage />} />
         <Route path="/workouts/:workoutId" element={<WorkoutDetailPage />} />
         <Route path="/workouts/:workoutId/exercises/:workoutExerciseId" element={<WorkoutExercisePage />} />
       </Route>
