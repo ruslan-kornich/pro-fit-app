@@ -1,24 +1,38 @@
 import { Outlet } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import * as m from 'motion/react-m';
+import { AvocadoObject, FishObject, WheatObject } from '../components/icons';
+
+const INGREDIENTS = [
+  { key: 'protein', icon: FishObject, tileClassName: 'bg-protein', restX: -64, restY: 8, rotate: -12 },
+  { key: 'carbs', icon: WheatObject, tileClassName: 'bg-carbs', restX: 64, restY: 8, rotate: 12 },
+  { key: 'fat', icon: AvocadoObject, tileClassName: 'bg-fat', restX: 0, restY: -6, rotate: 0 },
+];
 
 export default function AuthLayout() {
-  return (
-    <div className="h-full overflow-y-auto flex items-center justify-center p-4 pt-safe-top pb-safe-bottom relative">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400" />
-      <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-      }} />
+  const { t } = useTranslation('auth');
 
-      <div className="w-full max-w-md relative z-10">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto mb-4 bg-white/20 backdrop-blur-sm rounded-[20px] flex items-center justify-center shadow-lg">
-            <svg className="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-            </svg>
+  return (
+    <div className="h-full overflow-y-auto bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400 pt-safe-top pb-safe-bottom">
+      <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center p-4">
+        <div className="mb-7 text-center">
+          <div className="relative mx-auto mb-5 h-20 w-20" aria-hidden="true">
+            {INGREDIENTS.map(({ key, icon: IngredientIcon, tileClassName, restX, restY, rotate }) => (
+              <m.span
+                key={key}
+                className={`absolute inset-0 flex items-center justify-center rounded-[24px] shadow-float ring-2 ring-white/70 ${tileClassName}`}
+                initial={{ x: 0, y: 0, rotate: 0, scale: 0.8 }}
+                animate={{ x: restX, y: restY, rotate, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 210, damping: 17, delay: 0.15 }}
+              >
+                <IngredientIcon className="h-12 w-12" />
+              </m.span>
+            ))}
           </div>
-          <h1 className="text-4xl font-bold text-white tracking-tight">ProFit</h1>
-          <p className="text-primary-100 mt-2 text-sm font-medium">Track your calories with AI</p>
+          <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-white">ProFit</h1>
+          <p className="mt-1.5 text-white/90">{t('tagline')}</p>
         </div>
-        <div className="bg-white rounded-[24px] shadow-float p-6">
+        <div className="rounded-[26px] bg-white p-6 shadow-card">
           <Outlet />
         </div>
       </div>

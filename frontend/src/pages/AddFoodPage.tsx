@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PhotoUpload from '../components/PhotoUpload';
 import Button from '../components/Button';
 import Input from '../components/Input';
+import SegmentedControl from '../components/SegmentedControl';
+import Odometer from '../components/motion/Odometer';
+import { CameraIcon, PencilIcon, SearchIcon } from '../components/icons';
 import Card from '../components/Card';
 import Loading from '../components/Loading';
 import FoodSearch from '../components/FoodSearch';
@@ -13,7 +16,8 @@ import type { DishAnalysisResponse, FoodItemAnalysis, NutritionSearchResult } fr
 import { cn } from '../utils/cn';
 import { formatNutrientTotal } from '../utils/formatters';
 
-type Tab = 'photo' | 'search' | 'manual';
+const TABS = ['photo', 'search', 'manual'] as const;
+type Tab = (typeof TABS)[number];
 
 interface EditableItem extends FoodItemAnalysis {
   selected: boolean;
@@ -28,7 +32,10 @@ export default function AddFoodPage() {
   const { t } = useTranslation('food');
   const { t: tCommon } = useTranslation('common');
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<Tab>('photo');
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<Tab>(
+    () => TABS.find((tab) => tab === searchParams.get('tab')) ?? 'photo'
+  );
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -255,41 +262,16 @@ export default function AddFoodPage() {
 
   const selectedCount = editableItems.filter(item => item.selected).length;
 
-  const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
-    {
-      key: 'photo',
-      label: t('addFood.tabs.photo'),
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-        </svg>
-      ),
-    },
-    {
-      key: 'search',
-      label: t('addFood.tabs.search'),
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-        </svg>
-      ),
-    },
-    {
-      key: 'manual',
-      label: t('addFood.tabs.manual'),
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-        </svg>
-      ),
-    },
+  const tabs = [
+    { value: 'photo' as const, label: t('addFood.tabs.photo'), icon: <CameraIcon className="h-5 w-5" /> },
+    { value: 'search' as const, label: t('addFood.tabs.search'), icon: <SearchIcon className="h-5 w-5" /> },
+    { value: 'manual' as const, label: t('addFood.tabs.manual'), icon: <PencilIcon className="h-5 w-5" /> },
   ];
 
   return (
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="flex items-center justify-between pt-1">
-        <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('addFood.title')}</h1>
+        <h1 className="text-2xl font-bold text-surface-900 tracking-tight">{t('addFood.title')}</h1>
         {(previewUrl || name || selectedSearchResult) && (
           <button
             onClick={resetForm}
@@ -303,23 +285,7 @@ export default function AddFoodPage() {
         )}
       </header>
 
-      <div className="flex bg-surface-100 rounded-button p-1 gap-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            className={cn(
-              'flex-1 py-2.5 rounded-[12px] text-sm font-semibold transition-all duration-200 ease-spring flex items-center justify-center gap-1.5',
-              activeTab === tab.key
-                ? 'bg-white text-surface-900 shadow-card'
-                : 'text-surface-500 hover:text-surface-700'
-            )}
-            onClick={() => setActiveTab(tab.key)}
-          >
-            {tab.icon}
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl ariaLabel={t('addFood.title')} segments={tabs} value={activeTab} onChange={setActiveTab} />
 
       {activeTab === 'photo' && (
         <div className="space-y-4">
@@ -351,20 +317,20 @@ export default function AddFoodPage() {
 
                 <div className="grid grid-cols-4 gap-2 text-center bg-surface-50 rounded-[14px] p-3 mb-4">
                   <div>
-                    <p className="text-lg font-bold text-surface-900">{calories}</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.kcal')}</p>
+                    <Odometer value={Number(calories) || 0} className="text-lg font-bold text-surface-900" />
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.kcal')}</p>
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-indigo-500">{protein}g</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.protein')}</p>
+                    <p className="text-lg font-bold text-protein">{protein} {tCommon('units.grams')}</p>
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.protein')}</p>
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-amber-500">{fat}g</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.fat')}</p>
+                    <p className="text-lg font-bold text-fat">{fat} {tCommon('units.grams')}</p>
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.fat')}</p>
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-primary-500">{carbs}g</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.carbs')}</p>
+                    <p className="text-lg font-bold text-carbs">{carbs} {tCommon('units.grams')}</p>
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.carbs')}</p>
                   </div>
                 </div>
 
@@ -437,7 +403,7 @@ export default function AddFoodPage() {
 
                       <div className="text-right">
                         <p className="font-bold text-surface-900">{item.calories} <span className="text-xs text-surface-400 font-medium">{tCommon('units.kcal')}</span></p>
-                        <p className="text-[10px] text-surface-400 font-medium mt-0.5">
+                        <p className="text-[11px] text-surface-400 font-medium mt-0.5">
                           P:{item.protein || 0} F:{item.fat || 0} C:{item.carbs || 0}
                         </p>
                       </div>
@@ -493,20 +459,20 @@ export default function AddFoodPage() {
 
                 <div className="grid grid-cols-4 gap-2 text-center bg-surface-50 rounded-[14px] p-3 mb-4">
                   <div>
-                    <p className="text-lg font-bold text-surface-900">{calories}</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.kcal')}</p>
+                    <Odometer value={Number(calories) || 0} className="text-lg font-bold text-surface-900" />
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.kcal')}</p>
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-indigo-500">{protein}g</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.protein')}</p>
+                    <p className="text-lg font-bold text-protein">{protein} {tCommon('units.grams')}</p>
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.protein')}</p>
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-amber-500">{fat}g</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.fat')}</p>
+                    <p className="text-lg font-bold text-fat">{fat} {tCommon('units.grams')}</p>
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.fat')}</p>
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-primary-500">{carbs}g</p>
-                    <p className="text-[10px] text-surface-400 font-medium uppercase">{tCommon('units.carbs')}</p>
+                    <p className="text-lg font-bold text-carbs">{carbs} {tCommon('units.grams')}</p>
+                    <p className="text-[11px] text-surface-400 font-medium">{tCommon('units.carbs')}</p>
                   </div>
                 </div>
 

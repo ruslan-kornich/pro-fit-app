@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAICalorieRecommendation } from '../../api/users';
+import Odometer from '../motion/Odometer';
 import type { AICalorieRecommendation } from '../../types/user';
 
 interface CalorieResultStepProps {
@@ -51,11 +52,11 @@ export default function CalorieResultStep({ calculatedCalories, onCaloriesChange
       </p>
 
       <div className="w-full max-w-sm">
-        <div className="bg-white/10 rounded-2xl p-6 mb-6">
+        <div className="bg-white/10 rounded-[26px] p-6 mb-6">
           <p className="text-5xl font-bold text-white mb-2">
-            {calculatedCalories}
+            <Odometer value={calculatedCalories} />
           </p>
-          <p className="text-white/70 text-lg">kcal/day</p>
+          <p className="text-white/70 text-lg">{t('units.kcal', { ns: 'common' })}</p>
         </div>
 
         {!showAIResult && (
@@ -63,7 +64,7 @@ export default function CalorieResultStep({ calculatedCalories, onCaloriesChange
             type="button"
             onClick={handleGetAIRecommendation}
             disabled={loading}
-            className="w-full py-4 px-6 bg-purple-500/80 hover:bg-purple-500 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-4 px-6 bg-white hover:bg-white/90 text-primary-700 rounded-full font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -90,12 +91,12 @@ export default function CalorieResultStep({ calculatedCalories, onCaloriesChange
 
         {showAIResult && aiRecommendation && (
           <div className="mt-4 space-y-4">
-            <div className="bg-purple-500/20 rounded-xl p-4 border border-purple-400/30">
-              <p className="text-purple-200 text-sm mb-1">{t('result.optimal')}</p>
+            <div className="bg-primary-500/20 rounded-[18px] p-4 border border-primary-400/30">
+              <p className="text-primary-200 text-sm mb-1">{t('result.optimal')}</p>
               <p className="text-3xl font-bold text-white">
                 {aiRecommendation.recommended_calories_optimal}
               </p>
-              <p className="text-purple-200 text-sm mt-1">
+              <p className="text-primary-200 text-sm mt-1">
                 {t('result.range', {
                   min: aiRecommendation.recommended_calories_min,
                   max: aiRecommendation.recommended_calories_max,
@@ -107,14 +108,14 @@ export default function CalorieResultStep({ calculatedCalories, onCaloriesChange
               <button
                 type="button"
                 onClick={handleApplyAIRecommendation}
-                className="flex-1 py-3 px-4 bg-purple-500 hover:bg-purple-600 text-white rounded-xl font-medium transition-all"
+                className="flex-1 py-3 px-4 bg-white hover:bg-white/90 text-primary-700 rounded-full font-semibold transition-all"
               >
                 {t('result.applyAI')}
               </button>
               <button
                 type="button"
                 onClick={() => setShowAIResult(false)}
-                className="flex-1 py-3 px-4 bg-white/10 hover:bg-white/20 text-white rounded-xl font-medium transition-all"
+                className="flex-1 py-3 px-4 bg-white/10 hover:bg-white/20 text-white rounded-full font-semibold transition-all"
               >
                 {t('result.keepCalculated')}
               </button>

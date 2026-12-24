@@ -1,4 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { ChevronIcon, FlameObject } from '../../../components/icons';
+import Odometer from '../../../components/motion/Odometer';
+import ProgressBar from '../../../components/ProgressBar';
 import { cn } from '../../../utils/cn';
 import type { WorkoutProgress } from '../../../types/workoutProgress';
 
@@ -18,33 +21,31 @@ export default function LevelCard({ progress, onClick }: LevelCardProps) {
     <Container
       onClick={onClick}
       className={cn(
-        'block w-full text-left rounded-card p-4 text-white bg-gradient-primary shadow-card',
-        onClick && 'transition-transform active:scale-[0.98]'
+        'block w-full rounded-[26px] bg-gradient-primary p-5 text-left text-white shadow-card',
+        onClick && 'transition-transform duration-500 ease-spring active:scale-[0.98] active:duration-100'
       )}
     >
       <span className="flex items-center gap-4">
-        <span className="w-14 h-14 shrink-0 rounded-full bg-white/20 border-2 border-white/60 flex items-center justify-center text-2xl font-bold">
-          {overall.level}
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] bg-white text-primary-600">
+          <Odometer value={overall.level} className="text-3xl font-extrabold" />
         </span>
-        <span className="flex-1 min-w-0">
-          <span className="flex justify-between items-baseline gap-2">
-            <span className="font-bold">{t('progress.level', { level: overall.level })}</span>
-            <span className="text-sm tabular-nums">
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="text-lg font-bold">{t('progress.level', { level: overall.level })}</span>
+            <span className="text-[13px] text-white/90">
               {t('progress.experienceOf', { earned, total: levelSize })}
             </span>
           </span>
-          <span className="block h-2.5 mt-2 rounded-pill bg-white/25 overflow-hidden">
-            <span
-              className="block h-full rounded-pill bg-white transition-all duration-500"
-              style={{ width: `${(earned / levelSize) * 100}%` }}
-            />
-          </span>
+          <ProgressBar value={earned} max={levelSize} size="md" trackClassName="mt-2.5 bg-white/25" fillClassName="bg-white" />
         </span>
-        {onClick && <span aria-hidden="true">›</span>}
+        {onClick && <ChevronIcon className="h-4 w-4 text-white/50" />}
       </span>
-      <span className="flex justify-between gap-2 mt-3 text-sm">
-        <span>🔥 {t('progress.weekStreak', { weeks: week_streak })}</span>
-        <span>{t('progress.weekGoal', { done: week_workouts, goal: weekly_goal })}</span>
+      <span className="mt-4 flex items-center justify-between gap-2 rounded-[14px] bg-white/15 px-3.5 py-2.5 text-[13px]">
+        <span className="flex items-center gap-1.5 font-semibold">
+          <FlameObject className={cn('h-6 w-6', week_streak === 0 && 'opacity-40 grayscale')} />
+          {t('progress.weekStreak', { weeks: week_streak })}
+        </span>
+        <span className="text-white/90">{t('progress.weekGoal', { done: week_workouts, goal: weekly_goal })}</span>
       </span>
     </Container>
   );

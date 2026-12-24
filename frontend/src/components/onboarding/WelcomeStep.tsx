@@ -33,7 +33,7 @@ export default function WelcomeStep({ name, onNameChange, error }: WelcomeStepPr
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           placeholder={t('welcome.namePlaceholder')}
-          className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
+          className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-[18px] text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
         />
         {error && <p className="text-red-300 text-sm mt-2 text-left">{error}</p>}
       </div>

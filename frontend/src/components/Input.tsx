@@ -25,7 +25,7 @@ export default function Input({
       <input
         id={inputId}
         className={cn(
-          'w-full px-4 py-3 bg-surface-50 border rounded-input transition-all duration-200 ease-spring focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent focus:bg-white focus:shadow-glow',
+          'w-full px-4 py-3 bg-surface-50 border rounded-input transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent focus:bg-white',
           error ? 'border-red-400 bg-red-50/30' : 'border-surface-200',
           className
         )}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import { ChevronIcon, PlusIcon } from '../components/icons';
 import { createPastWorkout } from '../api/workouts';
 import ExercisePickerModal from '../features/workouts/ExercisePickerModal';
 import { parseRepsInput, parseWeightInput } from '../features/workouts/formatters';
@@ -131,10 +132,11 @@ export default function PastWorkoutPage() {
   return (
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="pt-1 space-y-1">
-        <Link to="/workouts" className="text-sm text-primary-600 font-semibold">
-          ‹ {t('detail.back')}
+        <Link to="/workouts" className="-ml-1 inline-flex min-h-[40px] items-center gap-1 text-sm text-primary-600 font-semibold">
+          <ChevronIcon className="h-4 w-4 rotate-180" />
+          {t('detail.back')}
         </Link>
-        <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('past.title')}</h1>
+        <h1 className="text-2xl font-bold text-surface-900 tracking-tight">{t('past.title')}</h1>
       </header>
 
       <Card className="grid grid-cols-3 gap-3">
@@ -182,13 +184,15 @@ export default function PastWorkoutPage() {
             </div>
           ))}
           <button onClick={() => handleAddSet(draft.key)} className="text-sm text-primary-600 font-semibold">
-            ＋ {t('past.addSet')}
+            <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-2px]" />
+            {t('past.addSet')}
           </button>
         </Card>
       ))}
 
       <Button variant="outline" className="w-full" onClick={() => setPickerOpen(true)}>
-        ＋ {t('past.addExercise')}
+        <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-2px]" />
+        {t('past.addExercise')}
       </Button>
 
       <Card>

@@ -1,90 +1,87 @@
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import CapsuleBars from '../../components/motion/CapsuleBars';
+import Crossfade from '../../components/motion/Crossfade';
+import Odometer from '../../components/motion/Odometer';
+import SegmentedControl from '../../components/SegmentedControl';
+import type { FoodEntry } from '../../types/food';
+import type { DailyStatsSummary } from '../../types/statistics';
 import { cn } from '../../utils/cn';
+import { dateLocale } from '../workouts/formatters';
+import { buildHourBars, buildWeekBars } from './dailyBars';
+
+type CaloriePeriod = 'day' | 'week';
 
 interface CalorieProgressProps {
   consumed: number;
   goal: number;
-  className?: string;
+  entries: FoodEntry[];
+  weekDays: DailyStatsSummary[];
+  isToday: boolean;
 }
 
-export default function CalorieProgress({ consumed, goal, className }: CalorieProgressProps) {
-  const { t } = useTranslation('dashboard');
+export default function CalorieProgress({ consumed, goal, entries, weekDays, isToday }: CalorieProgressProps) {
+  const { t, i18n } = useTranslation('dashboard');
   const { t: tCommon } = useTranslation('common');
-  const percentage = Math.min((consumed / goal) * 100, 100);
-  const remaining = Math.max(goal - consumed, 0);
-  const isOverLimit = consumed > goal;
+  const [period, setPeriod] = useState<CaloriePeriod>('day');
+  const isWeek = period === 'week';
 
-  const circumference = 2 * Math.PI * 88;
-  const strokeDashoffset = circumference - (percentage / 100) * circumference;
+  const bars = useMemo(
+    () =>
+      isWeek
+        ? buildWeekBars(weekDays, goal, dateLocale(i18n.language))
+        : buildHourBars(entries, isToday),
+    [isWeek, weekDays, goal, i18n.language, entries, isToday]
+  );
+
+  const loggedDays = weekDays.filter((day) => day.entries_count > 0);
+  const weekAverage = loggedDays.reduce((total, day) => total + day.calories, 0) / Math.max(loggedDays.length, 1);
+  const daysInGoal = loggedDays.filter((day) => day.calories <= (day.goal ?? goal)).length;
+  const difference = Math.round(goal - consumed);
+
+  const dayStatus =
+    difference > 0
+      ? { text: t('calories.left', { amount: difference }), className: 'bg-primary-50 text-primary-700' }
+      : difference === 0
+        ? { text: t('calories.reached'), className: 'bg-accent-50 text-accent-700' }
+        : { text: t('calories.over', { amount: -difference }), className: 'bg-red-50 text-red-700' };
+  const status = isWeek
+    ? { text: t('calories.daysInGoal', { days: daysInGoal }), className: 'bg-accent-50 text-accent-700' }
+    : dayStatus;
 
   return (
-    <div className={cn(
-      'bg-white rounded-card shadow-card border border-surface-100/60 p-5 transition-all duration-250',
-      className
-    )}>
-      <div className="flex items-center gap-5">
-        <div className="relative w-32 h-32 flex-shrink-0">
-          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
-            <defs>
-              <linearGradient id="calorieRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor={isOverLimit ? '#EF4444' : '#2563EB'} />
-                <stop offset="50%" stopColor={isOverLimit ? '#F87171' : '#3B82F6'} />
-                <stop offset="100%" stopColor={isOverLimit ? '#EF4444' : '#06B6D4'} />
-              </linearGradient>
-            </defs>
-            <circle
-              cx="100"
-              cy="100"
-              r="88"
-              fill="none"
-              stroke="#F1F5F9"
-              strokeWidth="12"
-            />
-            <circle
-              cx="100"
-              cy="100"
-              r="88"
-              fill="none"
-              stroke="url(#calorieRingGrad)"
-              strokeWidth="12"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              className="transition-all duration-700 ease-spring"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-3xl font-bold text-surface-900 tracking-tight">{consumed}</span>
-            <span className="text-xs text-surface-400 font-medium">{tCommon('units.kcal')}</span>
-          </div>
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="mb-3">
-            <p className="text-sm text-surface-500 font-medium">{t('calories.of')} {goal} {tCommon('units.kcal')}</p>
-          </div>
-          {isOverLimit ? (
-            <div className="flex items-center gap-2 bg-red-50 rounded-[12px] px-3 py-2">
-              <svg className="w-5 h-5 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-              </svg>
-              <p className="text-red-600 font-semibold text-sm">
-                +{consumed - goal} {tCommon('units.kcal')} {t('calories.overLimit')}
-              </p>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 bg-primary-50 rounded-[12px] px-3 py-2">
-              <svg className="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 18a3.75 3.75 0 00.495-7.468 5.99 5.99 0 00-1.925 3.547 5.975 5.975 0 01-2.133-1.001A3.75 3.75 0 0012 18z" />
-              </svg>
-              <p className="text-primary-700 font-semibold text-sm">
-                {remaining} {tCommon('units.kcal')} {t('calories.remaining')}
-              </p>
-            </div>
-          )}
-        </div>
+    <section className="rounded-[26px] bg-white p-5 shadow-card">
+      <div className="flex items-start justify-between gap-3">
+        <Crossfade stateKey={period} className="pt-2 text-sm font-medium text-surface-500">
+          {t(isWeek ? 'calories.average' : 'calories.eaten')}
+        </Crossfade>
+        <SegmentedControl
+          size="sm"
+          ariaLabel={t('period.label')}
+          value={period}
+          onChange={setPeriod}
+          segments={[
+            { value: 'day', label: t('period.day') },
+            { value: 'week', label: t('period.week') },
+          ]}
+        />
       </div>
-    </div>
+
+      <p className="mt-1 flex items-baseline gap-2">
+        <Odometer value={isWeek ? weekAverage : consumed} className="text-[52px] font-bold tracking-[-0.03em]" />
+        <span className="text-lg font-medium text-surface-500">{tCommon('units.kcal')}</span>
+      </p>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <span className={cn('rounded-full px-3 py-1 font-semibold transition-colors duration-300', status.className)}>
+          <Crossfade stateKey={status.text}>{status.text}</Crossfade>
+        </span>
+        <span className="text-surface-500">{t('calories.goal', { goal })}</span>
+      </div>
+
+      <div className="mt-1">
+        <CapsuleBars bars={bars} unit={tCommon('units.kcal')} goal={isWeek ? goal : null} />
+      </div>
+    </section>
   );
 }

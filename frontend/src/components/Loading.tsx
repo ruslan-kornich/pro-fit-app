@@ -5,41 +5,16 @@ interface LoadingProps {
   className?: string;
 }
 
-export default function Loading({ size = 'md', className }: LoadingProps) {
-  const sizes = {
-    sm: 'h-4 w-4',
-    md: 'h-8 w-8',
-    lg: 'h-12 w-12',
-  };
+const SIZES = {
+  sm: 'h-4 w-4 border-2',
+  md: 'h-8 w-8 border-[3px]',
+  lg: 'h-11 w-11 border-4',
+};
 
+export default function Loading({ size = 'md', className }: LoadingProps) {
   return (
-    <div className={cn('flex items-center justify-center', className)}>
-      <svg
-        className={cn('animate-spin', sizes[size])}
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <circle
-          className="opacity-20"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="url(#loadingGrad)"
-          strokeWidth="4"
-        />
-        <path
-          className="opacity-80"
-          fill="url(#loadingGrad)"
-          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-        />
-        <defs>
-          <linearGradient id="loadingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2563EB" />
-            <stop offset="100%" stopColor="#06B6D4" />
-          </linearGradient>
-        </defs>
-      </svg>
+    <div role="status" className={cn('flex items-center justify-center', className)}>
+      <span className={cn('animate-spin rounded-full border-surface-300/60 border-t-primary-500', SIZES[size])} />
     </div>
   );
 }

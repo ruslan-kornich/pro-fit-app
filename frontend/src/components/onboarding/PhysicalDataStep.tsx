@@ -42,7 +42,7 @@ export default function PhysicalDataStep({
             value={height}
             onChange={(e) => onHeightChange(e.target.value)}
             placeholder={t('physicalData.heightPlaceholder')}
-            className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
+            className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-[18px] text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
             min="100"
             max="250"
           />
@@ -58,7 +58,7 @@ export default function PhysicalDataStep({
             value={weight}
             onChange={(e) => onWeightChange(e.target.value)}
             placeholder={t('physicalData.weightPlaceholder')}
-            className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
+            className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-[18px] text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
             min="30"
             max="300"
           />

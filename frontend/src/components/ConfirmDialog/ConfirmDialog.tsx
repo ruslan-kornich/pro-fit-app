@@ -152,7 +152,7 @@ export default function ConfirmDialog({ isOpen, options, onConfirm, onCancel, on
             ref={cancelButtonRef}
             type="button"
             onClick={onCancel}
-            className="min-h-[48px] sm:min-h-[44px] px-5 rounded-button font-semibold text-surface-700 bg-surface-100 hover:bg-surface-200 active:scale-[0.97] transition-all duration-200 ease-spring focus:outline-none focus-visible:ring-2 focus-visible:ring-surface-400 focus-visible:ring-offset-2"
+            className="min-h-[48px] sm:min-h-[44px] px-5 rounded-full font-semibold text-surface-700 bg-surface-100 hover:bg-surface-200 active:scale-[0.97] transition-all duration-200 ease-spring focus:outline-none focus-visible:ring-2 focus-visible:ring-surface-400 focus-visible:ring-offset-2"
           >
             {options.cancelLabel ?? t('buttons.cancel')}
           </button>
@@ -161,9 +161,9 @@ export default function ConfirmDialog({ isOpen, options, onConfirm, onCancel, on
             type="button"
             onClick={onConfirm}
             className={cn(
-              'min-h-[48px] sm:min-h-[44px] px-5 rounded-button font-semibold text-white active:scale-[0.97] transition-all duration-200 ease-spring focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+              'min-h-[48px] sm:min-h-[44px] px-5 rounded-full font-semibold text-white active:scale-[0.97] transition-all duration-200 ease-spring focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
               isDanger
-                ? 'bg-red-500 hover:bg-red-600 focus-visible:ring-red-500'
+                ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500'
                 : 'bg-primary-600 hover:bg-primary-700 focus-visible:ring-primary-500',
             )}
           >

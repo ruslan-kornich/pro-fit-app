@@ -87,7 +87,7 @@ export default function PhotoUpload({
           <img
             src={previewUrl}
             alt={t('photo.preview')}
-            className="w-full h-64 object-cover rounded-lg"
+            className="w-full h-64 object-cover rounded-input"
           />
           <div className="absolute bottom-3 right-3 flex gap-2">
             {hasCameraSupport() && (
@@ -113,8 +113,8 @@ export default function PhotoUpload({
       ) : (
         <div
           className={cn(
-            'border-2 border-dashed rounded-lg p-8 text-center transition-colors',
-            dragActive ? 'border-primary-500 bg-primary-50' : 'border-gray-300',
+            'border-2 border-dashed rounded-input p-8 text-center transition-colors',
+            dragActive ? 'border-primary-500 bg-primary-50' : 'border-surface-300',
             loading && 'opacity-50 pointer-events-none'
           )}
           onDragEnter={handleDrag}
@@ -123,9 +123,9 @@ export default function PhotoUpload({
           onDrop={handleDrop}
         >
           <div className="flex flex-col items-center gap-4">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+            <div className="w-16 h-16 bg-surface-100 rounded-full flex items-center justify-center">
               <svg
-                className="w-8 h-8 text-gray-400"
+                className="w-8 h-8 text-surface-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -145,7 +145,7 @@ export default function PhotoUpload({
               </svg>
             </div>
             <div>
-              <p className="text-gray-600 mb-3">{t('photo.dragAndDrop')}</p>
+              <p className="text-surface-600 mb-3">{t('photo.dragAndDrop')}</p>
               <div className="flex flex-col sm:flex-row gap-2 justify-center">
                 {hasCameraSupport() && (
                   <Button onClick={() => setShowCamera(true)} disabled={loading}>

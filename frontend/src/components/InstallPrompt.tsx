@@ -71,17 +71,17 @@ export default function InstallPrompt() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-20 left-0 right-0 z-50 px-4 animate-slide-up">
-      <div className="max-w-lg mx-auto bg-white rounded-card shadow-lg border border-gray-100 p-4 flex items-start gap-3">
-        <div className="flex-shrink-0 w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
+    <div className="fixed bottom-24 left-0 right-0 z-50 px-4 animate-slide-up">
+      <div className="max-w-lg mx-auto bg-white rounded-card shadow-float p-4 flex items-start gap-3">
+        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center">
           <span className="text-white font-bold text-lg">P</span>
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-gray-900 text-sm">
+          <p className="font-semibold text-surface-900 text-sm">
             {t('pwa.title')}
           </p>
-          <p className="text-gray-500 text-xs mt-0.5">
+          <p className="text-surface-500 text-xs mt-0.5">
             {showIosPrompt ? t('pwa.iosHint') : t('pwa.description')}
           </p>
         </div>
@@ -90,14 +90,14 @@ export default function InstallPrompt() {
           {!showIosPrompt && (
             <button
               onClick={handleInstall}
-              className="px-3 py-1.5 text-sm font-medium text-white rounded-xl gradient-primary"
+              className="px-3 py-1.5 text-sm font-medium text-white rounded-full bg-primary-600"
             >
               {t('pwa.install')}
             </button>
           )}
           <button
             onClick={dismiss}
-            className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
+            className="p-1.5 text-surface-400 hover:text-surface-600 transition-colors"
             aria-label="Close"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

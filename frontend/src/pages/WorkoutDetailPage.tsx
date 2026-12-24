@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import { ChevronIcon, PlusIcon } from '../components/icons';
 import Loading from '../components/Loading';
 import { useConfirm } from '../components/ConfirmDialog';
 import {
@@ -198,10 +199,11 @@ export default function WorkoutDetailPage() {
   return (
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="pt-1 space-y-1">
-        <Link to="/workouts" className="text-sm text-primary-600 font-semibold">
-          ‹ {t('detail.back')}
+        <Link to="/workouts" className="-ml-1 inline-flex min-h-[40px] items-center gap-1 text-sm text-primary-600 font-semibold">
+          <ChevronIcon className="h-4 w-4 rotate-180" />
+          {t('detail.back')}
         </Link>
-        <h1 className="text-xl font-bold text-surface-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-surface-900 tracking-tight first-letter:uppercase">
           {new Date(workout.started_at).toLocaleDateString(dateLocale(i18n.language), {
             weekday: 'long',
             day: 'numeric',
@@ -221,8 +223,8 @@ export default function WorkoutDetailPage() {
 
       {isActive && (
         <Card className="text-center">
-          <p className="text-xs font-semibold text-primary-600 uppercase tracking-wide">{t('detail.inProgress')}</p>
-          <p className="text-4xl font-bold font-mono tabular-nums text-surface-900 mt-1">{formatClock(elapsedSeconds)}</p>
+          <p className="text-xs font-semibold text-primary-600">{t('detail.inProgress')}</p>
+          <p className="text-5xl font-bold tracking-tight tabular-nums text-surface-900 mt-1">{formatClock(elapsedSeconds)}</p>
         </Card>
       )}
 
@@ -265,11 +267,11 @@ export default function WorkoutDetailPage() {
                       handleRemoveBlock(block.id);
                     }}
                     aria-label="remove"
-                    className="text-surface-300 hover:text-red-500 text-xl leading-none px-1"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-surface-400 hover:bg-red-50 hover:text-red-600 text-xl leading-none"
                   >
                     ×
                   </button>
-                  <span className="text-surface-300">›</span>
+                  <ChevronIcon className="h-4 w-4 text-surface-300" />
                 </div>
               </div>
             </Card>
@@ -278,11 +280,12 @@ export default function WorkoutDetailPage() {
       </div>
 
       <Button variant="outline" className="w-full" onClick={() => setPickerOpen(true)} disabled={busy}>
-        ＋ {t('detail.addExercise')}
+        <PlusIcon className="h-5 w-5" />
+        {t('detail.addExercise')}
       </Button>
 
       {isActive && (
-        <Button variant="danger" className="w-full" size="lg" onClick={handleFinish} loading={busy}>
+        <Button className="w-full" size="lg" onClick={handleFinish} loading={busy}>
           {t('detail.finish')}
         </Button>
       )}
@@ -300,7 +303,7 @@ export default function WorkoutDetailPage() {
                     })}
               </p>
               <Button size="sm" variant="secondary" onClick={handleRecalculate} disabled={busy}>
-                ↻ {t('detail.recalculate')}
+                {t('detail.recalculate')}
               </Button>
             </div>
             <p className="text-xs text-surface-400">
@@ -315,7 +318,7 @@ export default function WorkoutDetailPage() {
                 type="datetime-local"
                 value={startedDraft}
                 onChange={(event) => setStartedDraft(event.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-[12px] border border-surface-200 text-surface-900"
+                className="mt-1 w-full px-3 py-2 rounded-input border border-surface-200 bg-surface-50 text-surface-900"
               />
             </label>
             <label className="block text-sm text-surface-500">
@@ -324,7 +327,7 @@ export default function WorkoutDetailPage() {
                 type="datetime-local"
                 value={finishedDraft}
                 onChange={(event) => setFinishedDraft(event.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-[12px] border border-surface-200 text-surface-900"
+                className="mt-1 w-full px-3 py-2 rounded-input border border-surface-200 bg-surface-50 text-surface-900"
               />
             </label>
             <Button size="sm" variant="secondary" onClick={handleSaveTimes} disabled={busy}>
@@ -344,12 +347,12 @@ export default function WorkoutDetailPage() {
             maxLength={500}
             rows={2}
             placeholder={t('detail.notePlaceholder')}
-            className="mt-1 w-full px-3 py-2 rounded-[12px] border border-surface-200 text-surface-900"
+            className="mt-1 w-full px-3 py-2 rounded-input border border-surface-200 bg-surface-50 text-surface-900"
           />
         </label>
       </Card>
 
-      <button onClick={() => handleDelete()} disabled={busy} className="w-full text-center text-sm text-red-500 font-semibold py-2">
+      <button onClick={() => handleDelete()} disabled={busy} className="w-full text-center text-sm text-red-600 font-semibold py-3">
         {t('detail.delete')}
       </button>
 

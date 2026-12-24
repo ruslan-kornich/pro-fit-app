@@ -43,7 +43,7 @@ export default function PersonalInfoStep({
             value={age}
             onChange={(e) => onAgeChange(e.target.value)}
             placeholder={t('personalInfo.agePlaceholder')}
-            className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
+            className="w-full px-4 py-3 bg-white/10 border border-white/30 rounded-[18px] text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent text-lg"
             min="10"
             max="120"
           />
@@ -59,7 +59,7 @@ export default function PersonalInfoStep({
               type="button"
               onClick={() => onGenderChange('male')}
               className={cn(
-                'py-4 px-4 rounded-xl border-2 font-medium transition-all',
+                'py-4 px-4 rounded-[18px] border-2 font-medium transition-all',
                 gender === 'male'
                   ? 'border-white bg-white/20 text-white'
                   : 'border-white/30 text-white/70 hover:border-white/50'
@@ -71,7 +71,7 @@ export default function PersonalInfoStep({
               type="button"
               onClick={() => onGenderChange('female')}
               className={cn(
-                'py-4 px-4 rounded-xl border-2 font-medium transition-all',
+                'py-4 px-4 rounded-[18px] border-2 font-medium transition-all',
                 gender === 'female'
                   ? 'border-white bg-white/20 text-white'
                   : 'border-white/30 text-white/70 hover:border-white/50'

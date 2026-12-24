@@ -138,13 +138,13 @@ export default function ProfilePage() {
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="flex justify-between items-start pt-1">
         <div>
-          <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('title')}</h1>
+          <h1 className="text-2xl font-bold text-surface-900 tracking-tight">{t('title')}</h1>
           <p className="text-surface-400 text-sm font-medium">{user?.email}</p>
         </div>
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-primary-600 to-primary-500 text-white rounded-[12px] font-semibold text-sm shadow-button hover:shadow-button-hover transition-all active:scale-[0.97] disabled:opacity-50"
+          className="flex items-center gap-1.5 px-4 py-2 bg-primary-600 text-white rounded-[12px] font-semibold text-sm shadow-button hover:shadow-button-hover transition-all active:scale-[0.97] disabled:opacity-50"
         >
           {saving ? (
             <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -171,7 +171,7 @@ export default function ProfilePage() {
               isCalorieGoalManual ? "text-amber-700" : "text-primary-700"
             )}>{t('dailyCalorieGoal')}</p>
             <span className={cn(
-              "text-[10px] px-2 py-0.5 rounded-pill font-semibold uppercase tracking-wide",
+              "text-[11px] px-2 py-0.5 rounded-pill font-semibold  ",
               isCalorieGoalManual
                 ? "bg-amber-200/80 text-amber-800"
                 : "bg-primary-200/80 text-primary-800"
@@ -281,7 +281,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setShowWeightModal(true)}
-                  className="px-3 py-2 gradient-primary text-white rounded-input hover:shadow-button transition-all active:scale-[0.97]"
+                  className="px-3 py-2 bg-primary-600 text-white rounded-input hover:shadow-button transition-all active:scale-[0.97]"
                   title={t('personalInfo.recordWeight')}
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -356,7 +356,7 @@ export default function ProfilePage() {
                 {goalOption.icon}
               </div>
               <p className="font-semibold text-surface-900 text-sm">{t(goalOption.labelKey)}</p>
-              <p className="text-[10px] text-surface-400 mt-0.5">{t(goalOption.descKey)}</p>
+              <p className="text-[11px] text-surface-400 mt-0.5">{t(goalOption.descKey)}</p>
             </button>
           ))}
         </div>

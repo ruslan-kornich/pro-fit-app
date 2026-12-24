@@ -12,15 +12,61 @@
   "calories": {
     "of": "з",
     "remaining": "залишилось",
-    "overLimit": "понад норму"
+    "overLimit": "понад норму",
+    "eaten": "Спожито за день",
+    "average": "У середньому",
+    "goal": "Ціль {{goal}} ккал",
+    "left": "Ще {{amount}} ккал",
+    "over": "+{{amount}} ккал понад норму",
+    "reached": "Ціль виконано",
+    "daysInGoal": "У межах цілі: {{days}} з 7 днів"
   },
   "macros": {
     "protein": "Білки",
     "fat": "Жири",
-    "carbs": "Вуглеводи"
+    "carbs": "Вуглеводи",
+    "title": "Макронутрієнти",
+    "tapHint": "Торкніться картки",
+    "left": "Залишилось {{amount}} г",
+    "reached": "Норму набрано"
   },
   "calendar": {
     "title": "Оберіть дату",
     "today": "Сьогодні"
+  },
+  "greetings": {
+    "morning": "Доброго ранку",
+    "day": "Доброго дня",
+    "evening": "Доброго вечора",
+    "night": "Доброї ночі"
+  },
+  "chooseDate": "Обрати дату",
+  "period": {
+    "label": "Період",
+    "day": "День",
+    "week": "Тиждень"
+  },
+  "pocket": {
+    "empty": "Додайте перший прийом їжі",
+    "emptyHint": "Він з’явиться тут"
+  },
+  "quick": {
+    "title": "Швидко додати",
+    "photo": "Фото",
+    "photoHint": "ШІ порахує",
+    "search": "Пошук",
+    "searchHint": "За назвою",
+    "tips": "Поради",
+    "tipsHint": "Від ШІ"
+  },
+  "streak": {
+    "days_one": "{{count}} день поспіль",
+    "days_few": "{{count}} дні поспіль",
+    "days_many": "{{count}} днів поспіль",
+    "days_other": "{{count}} дня поспіль",
+    "empty": "Почніть серію сьогодні",
+    "hint": "Записуйте їжу щодня",
+    "workouts": "Тренування цього тижня",
+    "workoutsOf": "{{done}} з {{goal}}"
   }
 }

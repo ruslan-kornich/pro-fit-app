@@ -1,18 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  --safe-area-inset-top: env(safe-area-inset-top, 0px);
-  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
-  --primary: #3B82F6;
-  --primary-dark: #2563EB;
-  --primary-light: #60A5FA;
-  --accent: #06B6D4;
-  --surface: #F8FAFC;
-}
 
 html, body, #root {
   height: 100%;
@@ -27,129 +17,38 @@ html, body, #root {
 }
 
 body {
-  @apply bg-surface-50 text-surface-900 antialiased;
-  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  @apply bg-surface-50 text-surface-900 antialiased font-sans;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 50%, #EFF6FF 100%) fixed;
   overscroll-behavior: none;
   -webkit-overflow-scrolling: touch;
-  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 50%, #EFF6FF 100%);
-  background-attachment: fixed;
 }
 
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
   }
-}
 
-@layer components {
-  .btn {
-    @apply px-5 py-2.5 rounded-button font-semibold transition-all duration-200 ease-spring focus:outline-none focus:ring-2 focus:ring-offset-2;
+  :focus-visible {
+    outline: 2px solid theme('colors.primary.500');
+    outline-offset: 2px;
   }
 
-  .btn-primary {
-    @apply text-white shadow-button hover:shadow-button-hover;
-    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
-  }
-
-  .btn-gradient {
-    @apply text-white shadow-button hover:shadow-button-hover;
-    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #06B6D4 100%);
-  }
-
-  .btn-secondary {
-    @apply bg-surface-100 text-surface-800 hover:bg-surface-200 focus:ring-surface-400;
-  }
-
-  .btn-outline {
-    @apply border-2 border-primary-500 text-primary-600 hover:bg-primary-50 focus:ring-primary-500;
-  }
-
-  .btn-accent {
-    @apply text-white shadow-lg;
-    background: linear-gradient(135deg, #06B6D4 0%, #22D3EE 100%);
-  }
-
-  .input {
-    @apply w-full px-4 py-3 bg-white border border-surface-200 rounded-input transition-all duration-200 ease-spring focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent focus:shadow-glow;
-  }
-
-  .card {
-    @apply bg-white rounded-card shadow-card p-4 transition-all duration-250 ease-spring border border-surface-100/60;
-  }
-
-  .card-hover {
-    @apply hover:shadow-card-hover hover:-translate-y-0.5;
-  }
-
-  .glass {
-    @apply bg-white/80 backdrop-blur-xl border border-white/40;
-  }
-
-  .gradient-primary {
-    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #06B6D4 100%);
-  }
-
-  .gradient-primary-light {
-    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-  }
-
-  .gradient-accent {
-    background: linear-gradient(135deg, #06B6D4 0%, #22D3EE 100%);
-  }
-
-  .tab-pill {
-    @apply px-4 py-2 rounded-pill text-sm font-medium transition-all duration-200 ease-spring;
-  }
-
-  .tab-pill-active {
-    @apply bg-white text-surface-900 shadow-card;
-  }
-
-  .tab-pill-inactive {
-    @apply text-surface-500 hover:text-surface-700;
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 }
 
-@layer utilities {
-  .animate-fade-in {
-    animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 
-  .animate-slide-up {
-    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slideUp {
-    from {
-      transform: translateY(100%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #06B6D4 100%);
-  }
-
-  .text-gradient-accent {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #06B6D4 0%, #22D3EE 100%);
+  .animate-spin {
+    animation-duration: 1.6s !important;
   }
 }
-
 @supports (-webkit-touch-callout: none) {
   .camera-overlay {
     -webkit-transform: translateZ(0);

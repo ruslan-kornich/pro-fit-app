@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as m from 'motion/react-m';
+import { MedalObject } from '../../../components/icons';
+import { SETTLE_SPRING } from '../../../components/motion/springs';
 import Card from '../../../components/Card';
 import { getWorkoutRewards } from '../../../api/workouts';
 import type { Workout } from '../../../types/workouts';
 import type { WorkoutRewards } from '../../../types/workoutProgress';
-import { achievementEmoji } from './achievementEmoji';
+import { achievementIcon } from './achievementIcon';
 
 export default function WorkoutRewardsCard({ workout }: { workout: Workout }) {
   const { t } = useTranslation('workouts');
@@ -25,22 +28,36 @@ export default function WorkoutRewardsCard({ workout }: { workout: Workout }) {
   }
 
   return (
-    <Card className="bg-amber-50 border-amber-200 animate-scale-in space-y-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-2xl font-bold text-amber-700">
-          {t('progress.earned', { experience: rewards.experience })}
-        </p>
-        {rewards.level > rewards.previous_level && (
-          <p className="font-semibold text-amber-800">⭐ {t('progress.levelUp', { level: rewards.level })}</p>
-        )}
-      </div>
-      {rewards.unlocked_achievements.map((achievement) => (
-        <p key={achievement.key} className="text-sm text-amber-900">
-          {achievementEmoji(achievement.key)}{' '}
-          <span className="font-semibold">{t(`progress.achievements.${achievement.key}.title`)}</span>
-          {' · '}
-          {t(`progress.achievements.${achievement.key}.goal`, { target: achievement.target })}
-        </p>
+    <Card className="space-y-3 p-5 text-center">
+      <m.p
+        className="text-4xl font-extrabold tracking-tight text-primary-600"
+        initial={{ scale: 0.5 }}
+        animate={{ scale: 1 }}
+        transition={SETTLE_SPRING}
+      >
+        {t('progress.earned', { experience: rewards.experience })}
+      </m.p>
+      {rewards.level > rewards.previous_level && (
+        <p className="font-bold text-surface-900">{t('progress.levelUp', { level: rewards.level })}</p>
+      )}
+      {rewards.unlocked_achievements.map((achievement, index) => (
+        <div key={achievement.key} className="flex items-center gap-3 rounded-[16px] bg-surface-50 p-3 text-left">
+          <m.span
+            initial={{ scale: 0, rotate: -40 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.25 + index * 0.12 }}
+          >
+            <MedalObject glyph={achievementIcon(achievement.key)} />
+          </m.span>
+          <span>
+            <span className="block font-semibold text-surface-900">
+              {t(`progress.achievements.${achievement.key}.title`)}
+            </span>
+            <span className="block text-sm text-surface-500">
+              {t(`progress.achievements.${achievement.key}.goal`, { target: achievement.target })}
+            </span>
+          </span>
+        </div>
       ))}
     </Card>
   );

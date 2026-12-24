@@ -12,6 +12,9 @@ import type { FoodEntry } from '../types/food';
 import { formatTime } from '../utils/formatters';
 import { toast } from '../utils/toast';
 import { cn } from '../utils/cn';
+import DateButton from '../components/DateButton';
+import { AvocadoObject, FishObject, PlateIcon, WheatObject } from '../components/icons';
+import MacroChip from '../components/MacroChip';
 import SettingsLink from '../components/SettingsLink';
 
 export default function HistoryPage() {
@@ -135,24 +138,11 @@ export default function HistoryPage() {
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="flex justify-between items-center pt-1">
         <div>
-          <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('history.title')}</h1>
-          <p className="text-surface-400 text-sm font-medium">{entries.length} {t('history.entries')}</p>
+          <h1 className="text-2xl font-bold text-surface-900 tracking-tight">{t('history.title')}</h1>
+          <p className="text-surface-400 text-sm font-medium">{isToday ? tDashboard('today') : formatDisplayDate(displayDate)}, {entries.length} {t('history.entries')}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setCalendarOpen(true)}
-            className="flex items-center gap-2.5 px-3 py-2 bg-white rounded-button border border-surface-100 shadow-card hover:shadow-card-hover transition-all duration-200 ease-spring active:scale-[0.97]"
-          >
-            <div className="text-right">
-              <p className="text-[10px] text-surface-400 font-medium uppercase tracking-wide">{isToday ? tDashboard('today') : tDashboard('viewing')}</p>
-              <p className="font-semibold text-sm text-surface-800">{formatDisplayDate(displayDate)}</p>
-            </div>
-            <div className="w-8 h-8 bg-primary-50 rounded-[10px] flex items-center justify-center">
-              <svg className="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </div>
-          </button>
+          <DateButton label={tDashboard('chooseDate')} onClick={() => setCalendarOpen(true)} />
           <SettingsLink />
         </div>
       </header>
@@ -172,9 +162,7 @@ export default function HistoryPage() {
       {entries.length === 0 ? (
         <Card className="text-center py-10">
           <div className="w-16 h-16 bg-surface-100 rounded-[18px] flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-surface-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <PlateIcon className="w-8 h-8 text-surface-400" />
           </div>
           <p className="text-surface-600 font-medium">{t('history.noEntries')}</p>
           <p className="text-surface-400 text-sm mt-1">{t('history.startTracking')}</p>
@@ -196,27 +184,21 @@ export default function HistoryPage() {
                     />
                   ) : (
                     <div className="w-14 h-14 rounded-[12px] bg-surface-100 flex items-center justify-center flex-shrink-0">
-                      <svg className="w-6 h-6 text-surface-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                      </svg>
+                      <PlateIcon className="w-6 h-6 text-surface-400" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-surface-900 truncate">{entry.name}</p>
-                      {hasIngredients && (
-                        <span className="text-[10px] font-semibold bg-primary-50 text-primary-700 px-2 py-0.5 rounded-pill">
-                          {entry.ingredients.length} {t('history.items')}
-                        </span>
-                      )}
                     </div>
                     <p className="text-sm text-surface-500 font-medium">
-                      {entry.calories} {tCommon('units.kcal')} · {formatTime(entry.created_at)}
+                      {entry.calories} {tCommon('units.kcal')} · {formatTime(entry.created_at, i18n.language === 'uk' ? 'uk-UA' : 'en-US')}
+                      {hasIngredients && `, ${t('history.ingredients').toLowerCase()}: ${entry.ingredients.length}`}
                     </p>
-                    <div className="flex gap-2 text-[10px] text-surface-400 font-medium mt-0.5">
-                      {entry.protein && <span>P: {entry.protein}{tCommon('units.grams')}</span>}
-                      {entry.fat && <span>F: {entry.fat}{tCommon('units.grams')}</span>}
-                      {entry.carbs && <span>C: {entry.carbs}{tCommon('units.grams')}</span>}
+                    <div className="flex gap-1.5 text-[12px] font-semibold mt-1.5">
+                      {Boolean(entry.protein) && <MacroChip icon={FishObject} grams={entry.protein} label={tDashboard('macros.protein')} className="bg-protein" />}
+                      {Boolean(entry.fat) && <MacroChip icon={AvocadoObject} grams={entry.fat} label={tDashboard('macros.fat')} className="bg-fat" />}
+                      {Boolean(entry.carbs) && <MacroChip icon={WheatObject} grams={entry.carbs} label={tDashboard('macros.carbs')} className="bg-carbs" />}
                     </div>
                   </div>
                   <div className="flex items-center gap-0.5">
@@ -254,18 +236,18 @@ export default function HistoryPage() {
 
                 {hasIngredients && isExpanded && (
                   <div className="mt-3 pt-3 border-t border-surface-100 space-y-1.5">
-                    <p className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider">{t('history.ingredients')}</p>
+                    <p className="text-[11px] font-semibold text-surface-400">{t('history.ingredients')}</p>
                     {entry.ingredients.map((ingredient) => (
                       <div key={ingredient.id} className="flex items-center justify-between py-2 px-3 bg-surface-50 rounded-[10px]">
                         <div>
                           <p className="text-sm font-medium text-surface-700">{ingredient.name}</p>
-                          <p className="text-[10px] text-surface-400 font-medium">
+                          <p className="text-[11px] text-surface-400 font-medium">
                             {ingredient.grams && `${ingredient.grams}${tCommon('units.grams')}`}
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-semibold text-surface-900">{ingredient.calories} {tCommon('units.kcal')}</p>
-                          <p className="text-[10px] text-surface-400 font-medium">
+                          <p className="text-[11px] text-surface-400 font-medium">
                             P:{ingredient.protein || 0} F:{ingredient.fat || 0} C:{ingredient.carbs || 0}
                           </p>
                         </div>

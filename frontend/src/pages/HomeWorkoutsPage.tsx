@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import { ChevronIcon } from '../components/icons';
 import { listExercises } from '../api/workouts';
 import { EXERCISE_ANIMATIONS } from '../features/workouts/animation/exerciseAnimations';
 import { HOME_PROGRAMS } from '../features/workouts/homePrograms';
-import type { HomeProgram } from '../features/workouts/homePrograms';
 import { useStartWorkout } from '../features/workouts/useStartWorkout';
 import { toast } from '../utils/toast';
 
@@ -21,9 +21,9 @@ export default function HomeWorkoutsPage() {
 
   const selectedProgram = HOME_PROGRAMS.find((program) => program.key === selectedKey) ?? HOME_PROGRAMS[0];
 
-  const handleSelectProgram = (program: HomeProgram) => {
-    setSelectedKey(program.key);
-    setPreviewExercise(program.exercises[0]);
+  const handleSelectProgram = (programKey: string) => {
+    setSelectedKey(programKey);
+    setPreviewExercise((HOME_PROGRAMS.find((program) => program.key === programKey) ?? HOME_PROGRAMS[0]).exercises[0]);
   };
 
   const handleStart = async () => {
@@ -46,26 +46,28 @@ export default function HomeWorkoutsPage() {
   return (
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="pt-1 space-y-1">
-        <Link to="/workouts" className="text-sm text-primary-600 font-semibold">
-          ‹ {t('title')}
+        <Link to="/workouts" className="-ml-1 inline-flex min-h-[40px] items-center gap-1 text-sm text-primary-600 font-semibold">
+          <ChevronIcon className="h-4 w-4 rotate-180" />
+          {t('title')}
         </Link>
-        <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('home.title')}</h1>
+        <h1 className="text-2xl font-bold text-surface-900 tracking-tight">{t('home.title')}</h1>
         <p className="text-surface-500 text-sm">{t('home.subtitle')}</p>
       </header>
 
       <div className="grid grid-cols-2 gap-2">
-        {HOME_PROGRAMS.map((program) => (
+        {HOME_PROGRAMS.map(({ icon: ProgramIcon, ...program }) => (
           <button
             key={program.key}
-            onClick={() => handleSelectProgram(program)}
+            onClick={() => handleSelectProgram(program.key)}
             aria-pressed={program.key === selectedKey}
-            className={`px-3 py-3 rounded-[14px] border text-left text-sm font-semibold transition-colors ${
+            className={`flex items-center gap-2.5 px-3.5 py-3.5 rounded-[20px] text-left text-sm font-semibold shadow-card transition-[transform,background-color,color] duration-500 ease-spring active:scale-95 active:duration-100 ${
               program.key === selectedKey
-                ? 'border-primary-500 bg-primary-50 text-primary-700'
-                : 'border-surface-200 bg-white text-surface-700'
+                ? 'bg-primary-600 text-white'
+                : 'bg-white text-surface-800'
             }`}
           >
-            <span aria-hidden="true">{program.emoji}</span> {t(`home.programs.${program.key}`)}
+            <ProgramIcon className={`h-7 w-7 ${program.key === selectedKey ? 'text-white' : 'text-primary-600'}`} />
+            {t(`home.programs.${program.key}`)}
           </button>
         ))}
       </div>
@@ -80,11 +82,11 @@ export default function HomeWorkoutsPage() {
             key={name}
             onClick={() => setPreviewExercise(name)}
             aria-pressed={name === previewExercise}
-            className={`w-full flex gap-3 px-3 py-3 rounded-[12px] text-left font-medium ${
+            className={`w-full flex gap-3 px-3 py-3 rounded-[18px] text-left font-medium transition-colors ${
               name === previewExercise ? 'bg-primary-50 text-primary-700' : 'text-surface-800'
             }`}
           >
-            <span className="text-surface-400 tabular-nums">{index + 1}.</span>
+            <span className="text-surface-400 tabular-nums">{index + 1}</span>
             {t(`catalog.${name}`)}
           </button>
         ))}

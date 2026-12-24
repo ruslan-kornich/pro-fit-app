@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import { CheckIcon, ChevronIcon, PlayIcon, PlusIcon } from '../components/icons';
 import Loading from '../components/Loading';
 import { useConfirm } from '../components/ConfirmDialog';
 import { addSet, deleteSet, getLastExerciseResult, getWorkout, updateSet } from '../api/workouts';
@@ -158,8 +159,9 @@ export default function WorkoutExercisePage() {
   if (!workout || !block) {
     return (
       <div className="p-4 text-center">
-        <Link to={`/workouts/${workoutId}`} className="text-primary-600 font-semibold">
-          ‹ {t('exercise.back')}
+        <Link to={`/workouts/${workoutId}`} className="inline-flex items-center gap-1 text-primary-600 font-semibold">
+          <ChevronIcon className="h-4 w-4 rotate-180" />
+          {t('exercise.back')}
         </Link>
       </div>
     );
@@ -177,7 +179,7 @@ export default function WorkoutExercisePage() {
           inputMode="numeric"
           value={repsInput}
           onChange={(event) => setRepsInput(event.target.value)}
-          className="mt-1 w-full px-3 py-3 rounded-[12px] border border-surface-200 text-lg text-surface-900"
+          className="mt-1 w-full px-3 py-3 rounded-input border border-surface-200 bg-white text-lg text-surface-900"
         />
       </label>
       <label className="text-sm text-surface-500">
@@ -186,7 +188,7 @@ export default function WorkoutExercisePage() {
           inputMode="decimal"
           value={weightInput}
           onChange={(event) => setWeightInput(event.target.value)}
-          className="mt-1 w-full px-3 py-3 rounded-[12px] border border-surface-200 text-lg text-surface-900"
+          className="mt-1 w-full px-3 py-3 rounded-input border border-surface-200 bg-white text-lg text-surface-900"
         />
       </label>
     </div>
@@ -195,10 +197,11 @@ export default function WorkoutExercisePage() {
   return (
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="pt-1 space-y-1">
-        <Link to={`/workouts/${workoutId}`} className="text-sm text-primary-600 font-semibold">
-          ‹ {t('exercise.back')}
+        <Link to={`/workouts/${workoutId}`} className="-ml-1 inline-flex min-h-[40px] items-center gap-1 text-sm text-primary-600 font-semibold">
+          <ChevronIcon className="h-4 w-4 rotate-180" />
+          {t('exercise.back')}
         </Link>
-        <h1 className="text-xl font-bold text-surface-900 tracking-tight">{exerciseName(block.exercise)}</h1>
+        <h1 className="text-2xl font-bold text-surface-900 tracking-tight">{exerciseName(block.exercise)}</h1>
         {lastResult && lastResult.sets.length > 0 && (
           <p className="text-sm text-surface-400">
             {t('exercise.lastTime', { sets: lastResult.sets.map(describeSet).join(', ') })}
@@ -233,18 +236,18 @@ export default function WorkoutExercisePage() {
             <button
               onClick={() => handleDeleteSet(workoutSet.id)}
               aria-label="delete"
-              className="text-surface-300 hover:text-red-500 text-xl leading-none px-2"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-surface-400 hover:bg-red-50 hover:text-red-600 text-xl leading-none"
             >
               ×
             </button>
           </div>
         ))}
         {runningSet && (
-          <div className="flex items-center justify-between py-2 px-2 -mx-2 rounded-[10px] bg-amber-50">
-            <span className="font-semibold text-amber-800">
+          <div className="flex items-center justify-between py-2 px-2 -mx-2 rounded-[10px] bg-primary-50">
+            <span className="font-semibold text-primary-700">
               {t('exercise.setRunning', { number: finishedSets.length + 1 })}
             </span>
-            <span className="font-mono tabular-nums text-amber-800">{formatShortClock(runningSeconds)}</span>
+            <span className="tabular-nums text-primary-700">{formatShortClock(runningSeconds)}</span>
           </div>
         )}
         <p className="text-sm text-surface-400 pt-1">
@@ -256,7 +259,8 @@ export default function WorkoutExercisePage() {
 
       {runningSet && (
         <Button className="w-full" size="lg" onClick={handleFinishSet} loading={busy}>
-          ✓ {t('exercise.finishSet')}
+          <CheckIcon className="h-5 w-5" />
+          {t('exercise.finishSet')}
         </Button>
       )}
 
@@ -273,16 +277,18 @@ export default function WorkoutExercisePage() {
 
       {!runningSet && !editingSetId && (manualEntryOpen || !isActiveWorkout) && (
         <Button className="w-full" onClick={handleAddManualSet} loading={busy}>
-          ＋ {t('exercise.addSet')}
+          <PlusIcon className="h-5 w-5" />
+          {t('exercise.addSet')}
         </Button>
       )}
 
       {!runningSet && !editingSetId && isActiveWorkout && !manualEntryOpen && (
         <>
           <Button className="w-full" size="lg" onClick={handleStartSet} loading={busy}>
-            ▶ {t('exercise.startSet')}
+            <PlayIcon className="h-5 w-5" />
+            {t('exercise.startSet')}
           </Button>
-          <button onClick={() => setManualEntryOpen(true)} className="w-full text-center text-sm text-primary-600 font-semibold">
+          <button onClick={() => setManualEntryOpen(true)} className="w-full min-h-[44px] text-center text-sm text-primary-600 font-semibold">
             {t('exercise.addWithoutTimer')}
           </button>
         </>

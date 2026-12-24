@@ -6,10 +6,10 @@ import { ActiveWorkoutProvider, useActiveWorkout } from '../features/workouts/Ac
 
 function MainLayoutContent() {
   const { activeWorkout } = useActiveWorkout();
-  const bottomPadding = activeWorkout ? '8rem' : '4rem';
+  const bottomPadding = activeWorkout ? '10.5rem' : '6.5rem';
 
   return (
-    <div className="h-full flex flex-col bg-gradient-warm pt-safe-top">
+    <div className="h-full flex flex-col pt-safe-top">
       <main
         className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain"
         style={{ paddingBottom: `calc(${bottomPadding} + env(safe-area-inset-bottom, 0px))` }}

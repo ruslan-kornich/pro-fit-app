@@ -38,14 +38,14 @@ interface LineChartProps {
 export function LineChart({
   data,
   height = 200,
-  color = '#10B981',
+  color = '#3B82F6',
   emptyMessage = 'No data',
   unit = '',
 }: LineChartProps) {
   if (data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center text-gray-400"
+        className="flex items-center justify-center text-surface-400"
         style={{ height }}
       >
         {emptyMessage}
@@ -60,9 +60,9 @@ export function LineChart({
         label: 'Weight',
         data: data.map((d) => d.value),
         borderColor: color,
-        backgroundColor: `${color}20`,
+        backgroundColor: `${color}1f`,
         fill: true,
-        tension: 0.3,
+        tension: 0.4,
         pointRadius: 4,
         pointBackgroundColor: color,
         pointBorderColor: '#fff',
@@ -80,6 +80,10 @@ export function LineChart({
         display: false,
       },
       tooltip: {
+        backgroundColor: '#0F172A',
+        displayColors: false,
+        cornerRadius: 12,
+        padding: 10,
         callbacks: {
           label: (context: { raw: number }) => `${context.raw}${unit}`,
         },
@@ -91,7 +95,7 @@ export function LineChart({
           display: false,
         },
         ticks: {
-          color: '#9CA3AF',
+          color: '#94A3B8',
           font: {
             size: 11,
           },
@@ -99,10 +103,10 @@ export function LineChart({
       },
       y: {
         grid: {
-          color: 'rgba(156, 163, 175, 0.2)',
+          color: 'rgba(148, 163, 184, 0.16)',
         },
         ticks: {
-          color: '#9CA3AF',
+          color: '#94A3B8',
           font: {
             size: 11,
           },

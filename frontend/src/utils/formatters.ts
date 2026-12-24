@@ -7,9 +7,9 @@ export function formatDate(date: string | Date): string {
   });
 }
 
-export function formatTime(date: string | Date): string {
+export function formatTime(date: string | Date, locale = 'en-US'): string {
   const d = new Date(date);
-  return d.toLocaleTimeString('en-US', {
+  return d.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
   });

@@ -1,3 +1,4 @@
+import { PlusIcon } from '../../components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Loading from '../../components/Loading';
@@ -83,8 +84,8 @@ export default function ExercisePickerModal({ isOpen, onClose, onSelect }: Exerc
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50">
-      <div className="bg-white w-full max-w-lg h-[85vh] sm:h-[70vh] rounded-t-2xl sm:rounded-2xl flex flex-col shadow-xl">
+    <div className="fixed inset-0 !mt-0 z-50 flex items-end sm:items-center justify-center bg-black/50">
+      <div className="bg-white w-full max-w-lg h-[85vh] sm:h-[70vh] rounded-t-[28px] sm:rounded-[28px] flex flex-col shadow-xl">
         <div className="p-4 border-b border-surface-100 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-surface-900">{t('picker.title')}</h2>
           <button onClick={onClose} aria-label="close" className="text-surface-400 hover:text-surface-600 text-2xl leading-none">
@@ -112,14 +113,15 @@ export default function ExercisePickerModal({ isOpen, onClose, onSelect }: Exerc
               disabled={creating}
               className="w-full text-left px-4 py-3 rounded-[12px] text-primary-600 font-semibold hover:bg-primary-50 disabled:opacity-50"
             >
-              ＋ {t('picker.create', { name: query.trim() })}
+              <PlusIcon className="mr-1.5 inline h-4 w-4 align-[-2px]" />
+              {t('picker.create', { name: query.trim() })}
             </button>
           )}
           {!loading && recentExercises.length > 0 && (
             <>
-              <p className="px-4 pt-2 pb-1 text-xs font-semibold text-surface-400 uppercase">{t('picker.recent')}</p>
+              <p className="px-4 pt-2 pb-1 text-xs font-semibold text-surface-400">{t('picker.recent')}</p>
               {recentExercises.map(renderRow)}
-              <p className="px-4 pt-4 pb-1 text-xs font-semibold text-surface-400 uppercase">{t('picker.all')}</p>
+              <p className="px-4 pt-4 pb-1 text-xs font-semibold text-surface-400">{t('picker.all')}</p>
             </>
           )}
           {!loading && matchingExercises.map(renderRow)}

@@ -12,15 +12,59 @@
   "calories": {
     "of": "of",
     "remaining": "remaining",
-    "overLimit": "over limit"
+    "overLimit": "over limit",
+    "eaten": "Eaten this day",
+    "average": "Daily average",
+    "goal": "Goal {{goal}} kcal",
+    "left": "{{amount}} kcal to go",
+    "over": "+{{amount}} kcal over goal",
+    "reached": "Goal reached",
+    "daysInGoal": "Within goal: {{days}} of 7 days"
   },
   "macros": {
     "protein": "Protein",
     "fat": "Fat",
-    "carbs": "Carbs"
+    "carbs": "Carbs",
+    "title": "Macros",
+    "tapHint": "Tap a card",
+    "left": "{{amount}} g to go",
+    "reached": "Target reached"
   },
   "calendar": {
     "title": "Select date",
     "today": "Today"
+  },
+  "greetings": {
+    "morning": "Good morning",
+    "day": "Good afternoon",
+    "evening": "Good evening",
+    "night": "Good night"
+  },
+  "chooseDate": "Choose date",
+  "period": {
+    "label": "Period",
+    "day": "Day",
+    "week": "Week"
+  },
+  "pocket": {
+    "empty": "Add your first meal",
+    "emptyHint": "It will show up here"
+  },
+  "quick": {
+    "title": "Quick add",
+    "photo": "Photo",
+    "photoHint": "AI counts it",
+    "search": "Search",
+    "searchHint": "By name",
+    "tips": "Tips",
+    "tipsHint": "From AI"
+  },
+  "streak": {
+    "days_one": "{{count}} day in a row",
+    "days_other": "{{count}} days in a row",
+    "empty": "Start a streak today",
+    "hint": "Log your food every day",
+    "workouts": "Workouts this week",
+    "workoutsOf": "{{done}} of {{goal}}"
   }
 }

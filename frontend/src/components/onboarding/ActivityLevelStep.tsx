@@ -39,7 +39,7 @@ export default function ActivityLevelStep({ activityLevel, onActivityLevelChange
             type="button"
             onClick={() => onActivityLevelChange(level.value)}
             className={cn(
-              'w-full text-left p-4 rounded-xl border-2 transition-all',
+              'w-full text-left p-4 rounded-[18px] border-2 transition-all',
               activityLevel === level.value
                 ? 'border-white bg-white/20'
                 : 'border-white/30 hover:border-white/50'

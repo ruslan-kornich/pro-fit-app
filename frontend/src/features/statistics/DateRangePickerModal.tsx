@@ -141,16 +141,16 @@ export default function DateRangePickerModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/50">
       <div className="bg-white rounded-xl max-w-md w-full shadow-xl max-h-[90vh] overflow-y-auto">
         <div className="p-4 border-b flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-lg font-semibold text-surface-900">
             {t('dateRange.title')}
           </h2>
           <button
             type="button"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600"
+            className="text-surface-400 hover:text-surface-600"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -163,48 +163,48 @@ export default function DateRangePickerModal({
             <button
               onClick={() => setSelectingStart(true)}
               className={cn(
-                'flex-1 p-3 rounded-lg border-2 text-left transition-colors',
+                'flex-1 p-3 rounded-input border-2 text-left transition-colors',
                 selectingStart
                   ? 'border-primary-500 bg-primary-50'
-                  : 'border-gray-200'
+                  : 'border-surface-200'
               )}
             >
-              <p className="text-xs text-gray-500">{t('dateRange.from')}</p>
-              <p className="font-semibold text-gray-900">{formatDate(startDate)}</p>
+              <p className="text-xs text-surface-500">{t('dateRange.from')}</p>
+              <p className="font-semibold text-surface-900">{formatDate(startDate)}</p>
             </button>
             <button
               onClick={() => setSelectingStart(false)}
               className={cn(
-                'flex-1 p-3 rounded-lg border-2 text-left transition-colors',
+                'flex-1 p-3 rounded-input border-2 text-left transition-colors',
                 !selectingStart
                   ? 'border-primary-500 bg-primary-50'
-                  : 'border-gray-200'
+                  : 'border-surface-200'
               )}
             >
-              <p className="text-xs text-gray-500">{t('dateRange.to')}</p>
-              <p className="font-semibold text-gray-900">{formatDate(endDate)}</p>
+              <p className="text-xs text-surface-500">{t('dateRange.to')}</p>
+              <p className="font-semibold text-surface-900">{formatDate(endDate)}</p>
             </button>
           </div>
 
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => navigateMonth(-1)}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              className="p-2 hover:bg-surface-100 rounded-full transition-colors"
             >
-              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-surface-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <h3 className="text-lg font-semibold text-gray-900 capitalize">{monthName}</h3>
+            <h3 className="text-lg font-semibold text-surface-900 first-letter:uppercase">{monthName}</h3>
             <button
               onClick={() => navigateMonth(1)}
               disabled={!canNavigateForward}
               className={cn(
                 'p-2 rounded-full transition-colors',
-                canNavigateForward ? 'hover:bg-gray-100' : 'opacity-30 cursor-not-allowed'
+                canNavigateForward ? 'hover:bg-surface-100' : 'opacity-30 cursor-not-allowed'
               )}
             >
-              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-surface-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
@@ -212,7 +212,7 @@ export default function DateRangePickerModal({
 
           <div className="grid grid-cols-7 gap-1 mb-2">
             {weekdays.map((day) => (
-              <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
+              <div key={day} className="text-center text-xs font-medium text-surface-500 py-2">
                 {day}
               </div>
             ))}
@@ -240,8 +240,8 @@ export default function DateRangePickerModal({
                     (isStart || isEnd) && 'bg-primary-500 text-white',
                     inRange && !isStart && !isEnd && 'bg-primary-100 text-primary-700',
                     !isStart && !isEnd && !inRange && isToday && 'ring-2 ring-primary-300',
-                    !isStart && !isEnd && !inRange && !isFuture && 'hover:bg-gray-100',
-                    isFuture && 'text-gray-300 cursor-not-allowed'
+                    !isStart && !isEnd && !inRange && !isFuture && 'hover:bg-surface-100',
+                    isFuture && 'text-surface-300 cursor-not-allowed'
                   )}
                 >
                   {day.getDate()}

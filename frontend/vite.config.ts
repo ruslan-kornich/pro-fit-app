@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const apiProxyTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8000'
+
 export default defineConfig({
   plugins: [
     react(),
@@ -147,11 +149,11 @@ export default defineConfig({
     allowedHosts: ['marten-fluent-frequently.ngrok-free.app'],
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: apiProxyTarget,
         changeOrigin: true,
       },
       '/uploads': {
-        target: 'http://localhost:8000',
+        target: apiProxyTarget,
         changeOrigin: true,
       },
     },

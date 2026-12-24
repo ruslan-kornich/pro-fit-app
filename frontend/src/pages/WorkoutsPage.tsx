@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Loading from '../components/Loading';
+import { DumbbellIcon, HouseTrainingIcon, PlusIcon } from '../components/icons';
+import Odometer from '../components/motion/Odometer';
 import SettingsLink from '../components/SettingsLink';
 import { getWorkoutProgress, listWorkouts } from '../api/workouts';
 import { dateLocale } from '../features/workouts/formatters';
@@ -63,7 +65,7 @@ export default function WorkoutsPage() {
     <div className="p-4 space-y-4 animate-fade-in">
       <header className="flex justify-between items-center pt-1">
         <div>
-          <h1 className="text-xl font-bold text-surface-900 tracking-tight">{t('title')}</h1>
+          <h1 className="text-2xl font-bold text-surface-900 tracking-tight">{t('title')}</h1>
           <p className="text-surface-400 text-sm font-medium">{t('subtitle')}</p>
         </div>
         <SettingsLink />
@@ -76,22 +78,23 @@ export default function WorkoutsPage() {
       </Button>
 
       <Button variant="outline" className="w-full" onClick={() => navigate('/workouts/home')}>
-        🏠 {t('home.title')}
+        <HouseTrainingIcon className="h-6 w-6 text-primary-600" />
+        {t('home.title')}
       </Button>
 
       <Card>
-        <p className="text-xs font-semibold text-surface-400 uppercase tracking-wide mb-3">{t('week.title')}</p>
+        <p className="font-bold text-surface-900 mb-3">{t('week.title')}</p>
         <div className="grid grid-cols-3 gap-3 text-center">
           <div>
-            <p className="text-xl font-bold text-surface-900">{weekSummary.count}</p>
+            <Odometer value={weekSummary.count} className="whitespace-nowrap text-lg font-bold text-surface-900" />
             <p className="text-xs text-surface-400">{t('week.workouts')}</p>
           </div>
           <div>
-            <p className="text-xl font-bold text-surface-900">{durationLabel(weekSummary.seconds)}</p>
+            <p className="whitespace-nowrap text-lg font-bold text-surface-900">{durationLabel(weekSummary.seconds)}</p>
             <p className="text-xs text-surface-400">{t('week.time')}</p>
           </div>
           <div>
-            <p className="text-xl font-bold text-surface-900">{weekSummary.calories}</p>
+            <Odometer value={weekSummary.calories} className="whitespace-nowrap text-lg font-bold text-surface-900" />
             <p className="text-xs text-surface-400">{t('week.calories')}</p>
           </div>
         </div>
@@ -120,9 +123,12 @@ export default function WorkoutsPage() {
         <div className="space-y-3">
           {workouts.map((workout) => (
             <Card key={workout.id} onClick={() => navigate(`/workouts/${workout.id}`)}>
-              <div className="flex justify-between items-start gap-3">
-                <div>
-                  <p className="font-semibold text-surface-900 capitalize">
+              <div className="flex items-center gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-surface-100 text-surface-700">
+                  <DumbbellIcon />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-surface-900 first-letter:uppercase">
                     {new Date(workout.started_at).toLocaleDateString(locale, {
                       weekday: 'short',
                       day: 'numeric',
@@ -158,8 +164,9 @@ export default function WorkoutsPage() {
       )}
 
       <div className="text-center pt-2">
-        <Link to="/workouts/new" className="text-primary-600 font-semibold text-sm">
-          ＋ {t('addPast')}
+        <Link to="/workouts/new" className="inline-flex min-h-[44px] items-center gap-1.5 text-primary-600 font-semibold text-sm">
+          <PlusIcon className="h-4 w-4" />
+          {t('addPast')}
         </Link>
       </div>
     </div>

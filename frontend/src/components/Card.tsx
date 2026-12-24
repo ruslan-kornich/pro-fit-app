@@ -11,8 +11,8 @@ export default function Card({ children, className, onClick }: CardProps) {
   return (
     <div
       className={cn(
-        'bg-white rounded-card shadow-card p-4 transition-all duration-250 ease-spring border border-surface-100/60',
-        onClick && 'cursor-pointer hover:shadow-card-hover hover:-translate-y-0.5 active:scale-[0.98]',
+        'bg-white rounded-card shadow-card p-4 transition-[transform,box-shadow] duration-500 ease-spring',
+        onClick && 'cursor-pointer hover:shadow-card-hover active:scale-[0.98] active:duration-100',
         className
       )}
       onClick={onClick}

@@ -18,7 +18,7 @@ export default function OnboardingProgress({ currentStep, totalSteps }: Onboardi
       </div>
       <div className="h-2 bg-white/20 rounded-full overflow-hidden">
         <div
-          className="h-full bg-white rounded-full transition-all duration-500 ease-out"
+          className="h-full bg-white rounded-full transition-all duration-700 ease-spring"
           style={{ width: `${progress}%` }}
         />
       </div>

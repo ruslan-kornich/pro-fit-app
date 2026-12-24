@@ -181,7 +181,7 @@ export default function CameraCapture({ onCapture, onCancel }: CameraCaptureProp
             type="button"
             onClick={handleCapture}
             disabled={!!error}
-            className="w-20 h-20 rounded-full bg-white border-4 border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-transform touch-manipulation select-none"
+            className="w-20 h-20 rounded-full bg-white border-4 border-surface-300 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-transform touch-manipulation select-none"
             style={buttonTouchStyles}
           />
 

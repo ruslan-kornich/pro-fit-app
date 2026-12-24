@@ -38,7 +38,7 @@ export default function GoalStep({ goal, onGoalChange }: GoalStepProps) {
             type="button"
             onClick={() => onGoalChange(goalOption.value)}
             className={cn(
-              'w-full p-5 rounded-xl border-2 transition-all flex items-center gap-4',
+              'w-full p-5 rounded-[18px] border-2 transition-all flex items-center gap-4',
               goal === goalOption.value
                 ? 'border-white bg-white/20'
                 : 'border-white/30 hover:border-white/50'
