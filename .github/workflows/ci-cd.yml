@@ -86,45 +86,12 @@ jobs:
           retention-days: 1
 
   deploy:
-    name: Deploy to EC2
+    name: Deploy to RunSite
     runs-on: ubuntu-latest
     needs: [lint-backend, build-frontend]
     if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
     steps:
-      - name: Deploy to server
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USER }}
-          key: ${{ secrets.PRIVATE_KEY }}
-          port: ${{ secrets.PORT }}
-          script: |
-            cd ${{ secrets.PROJECT_PATH }}
-
-            # Pull latest code
-            git fetch origin develop
-            git reset --hard origin/develop
-
-            # Backend: install dependencies and run migrations
-            source venv/bin/activate
-            cd backend
-            pip install -r requirements.txt
-            alembic upgrade head
-            cd ..
-
-            # Frontend: install dependencies and build
-            cd frontend
-            npm ci
-            npm run build
-            cd ..
-
-            # Copy frontend build to nginx directory
-            sudo rm -rf /var/www/profit/html/*
-            sudo cp -r frontend/dist/* /var/www/profit/html/
-            sudo chown -R www-data:www-data /var/www/profit/html
-
-            # Restart services
-            sudo supervisorctl restart profit-backend
-            sudo nginx -t && sudo systemctl reload nginx
-
-            echo "Deployment completed successfully"
+      - name: Trigger RunSite deploy
+        env:
+          RUNSITE_DEPLOY_HOOK: ${{ secrets.RUNSITE_DEPLOY_HOOK }}
+        run: curl -fsS --max-time 60 -X POST "$RUNSITE_DEPLOY_HOOK"
