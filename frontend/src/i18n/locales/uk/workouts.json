@@ -15,7 +15,8 @@
   "caloriesValue": "{{calories}} ккал",
   "caloriesApprox": "≈ {{calories}} ккал",
   "activeBar": {
-    "label": "Тренування триває"
+    "label": "Тренування триває",
+    "set": "Триває підхід"
   },
   "duration": {
     "hoursMinutes": "{{hours}} год {{minutes}} хв",
@@ -54,14 +55,13 @@
       "title": "Прибрати вправу?",
       "message": "Її підходи теж буде видалено.",
       "confirm": "Прибрати"
-    }
+    },
+    "unrecordedSet": "Спершу вкажіть повторення для цього підходу"
   },
   "exercise": {
     "back": "Тренування",
     "lastTime": "Минулого разу: {{sets}}",
     "startSet": "Почати підхід",
-    "finishSet": "Завершити підхід",
-    "setRunning": "Підхід {{number}} триває",
     "reps": "Повторення",
     "weight": "Вага, кг",
     "addSet": "Додати підхід",
@@ -76,6 +76,32 @@
       "title": "Видалити підхід?",
       "message": "Цю дію не можна скасувати."
     }
+  },
+  "timer": {
+    "set": "Підхід {{number}}",
+    "rest": "Відпочинок",
+    "restOver": "Час на підхід",
+    "paused": "Пауза",
+    "pausedFor": "Пауза {{time}}",
+    "pause": "Поставити на паузу",
+    "resume": "Продовжити",
+    "done": "Готово",
+    "nextSet": "Наступний підхід",
+    "oneMoreSet": "Ще один підхід",
+    "finishExercise": "Завершити вправу",
+    "exerciseDone": "Вправу завершено",
+    "restTarget": "Відпочинок {{time}}",
+    "lessRest": "−{{seconds}} с",
+    "moreRest": "+{{seconds}} с",
+    "fewerReps": "Менше повторень",
+    "moreReps": "Більше повторень",
+    "lessWeight": "Менша вага",
+    "moreWeight": "Більша вага",
+    "restAfterSet": "відпочинок {{time}}",
+    "enterReps": "Вкажіть повторення",
+    "invalidResult": "Вкажіть повторення й вагу виконаного підходу",
+    "runningElsewhere": "Ще триває підхід: {{exercise}}",
+    "goToSet": "Перейти до підходу"
   },
   "animation": {
     "label": "Анімація виконання вправи",

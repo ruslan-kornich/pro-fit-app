@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import BottomNavigation from '../components/BottomNavigation';
 import InstallPrompt from '../components/InstallPrompt';
 import ActiveWorkoutBar from '../features/workouts/ActiveWorkoutBar';
+import WorkoutTimerEffects from '../features/workouts/timer/WorkoutTimerEffects';
 import { ActiveWorkoutProvider, useActiveWorkout } from '../features/workouts/ActiveWorkoutContext';
 
 function MainLayoutContent() {
@@ -20,6 +21,7 @@ function MainLayoutContent() {
       </main>
       <InstallPrompt />
       <ActiveWorkoutBar />
+      <WorkoutTimerEffects />
       <BottomNavigation />
     </div>
   );

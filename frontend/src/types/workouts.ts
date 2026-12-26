@@ -22,12 +22,18 @@ export interface WorkoutSet {
   weight_kg: number | null;
   started_at: string | null;
   finished_at: string | null;
+  paused_seconds: number;
   duration_seconds: number | null;
+  rest_started_at: string | null;
+  rest_finished_at: string | null;
+  rest_paused_seconds: number;
+  rest_seconds: number | null;
 }
 
 export interface WorkoutExercise {
   id: string;
   position: number;
+  finished_at: string | null;
   exercise: Exercise;
   sets: WorkoutSet[];
   total_sets: number;
@@ -39,6 +45,8 @@ export interface WorkoutSummary {
   status: WorkoutStatus;
   started_at: string;
   finished_at: string | null;
+  paused_at: string | null;
+  paused_seconds: number;
   note: string | null;
   calories_burned: number | null;
   calories_source: CaloriesSource | null;

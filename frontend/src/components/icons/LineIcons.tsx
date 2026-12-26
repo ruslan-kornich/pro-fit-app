@@ -191,6 +191,13 @@ export const TrophyIcon = (props: IconProps) => (
   </LineIcon>
 );
 
+export const PauseIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <rect x="6.5" y="5.5" width="3.6" height="13" rx="1.4" fill="currentColor" />
+    <rect x="13.9" y="5.5" width="3.6" height="13" rx="1.4" fill="currentColor" />
+  </LineIcon>
+);
+
 export const PlayIcon = (props: IconProps) => (
   <LineIcon {...props}>
     <path d="M8 6.2v11.6a1 1 0 0 0 1.5.86l9.6-5.8a1 1 0 0 0 0-1.72l-9.6-5.8A1 1 0 0 0 8 6.2z" fill="currentColor" />

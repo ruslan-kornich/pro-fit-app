@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
-import { ChevronIcon, PlusIcon } from '../components/icons';
+import { CheckIcon, ChevronIcon, PauseIcon, PlayIcon, PlusIcon } from '../components/icons';
 import Loading from '../components/Loading';
 import { useConfirm } from '../components/ConfirmDialog';
 import {
@@ -11,8 +11,10 @@ import {
   deleteWorkout,
   finishWorkout,
   getWorkout,
+  pauseWorkout,
   recalculateWorkoutCalories,
   removeWorkoutExercise,
+  resumeWorkout,
   updateWorkout,
 } from '../api/workouts';
 import WorkoutRewardsCard from '../features/workouts/progress/WorkoutRewardsCard';
@@ -23,11 +25,14 @@ import {
   dateLocale,
   formatClock,
   localInputToIso,
+  secondsSince,
   toLocalDateTimeInputValue,
 } from '../features/workouts/formatters';
 import { useDurationLabel } from '../features/workouts/useDurationLabel';
 import { useElapsedSeconds } from '../features/workouts/useElapsedSeconds';
 import { useExerciseName } from '../features/workouts/useExerciseName';
+import { findSet, isSetResting, isSetRunning } from '../features/workouts/workoutPhase';
+import { cn } from '../utils/cn';
 import { toast } from '../utils/toast';
 import type { Exercise, Workout } from '../types/workouts';
 
@@ -51,7 +56,14 @@ export default function WorkoutDetailPage() {
   const [finishedDraft, setFinishedDraft] = useState('');
 
   const isActive = workout?.status === 'in_progress';
-  const elapsedSeconds = useElapsedSeconds(isActive && workout ? workout.started_at : null);
+  const elapsedSeconds = useElapsedSeconds(
+    isActive && workout ? workout.started_at : null,
+    workout?.paused_seconds,
+    workout?.paused_at
+  );
+  const isPaused = Boolean(workout?.paused_at);
+  const runningSetId = findSet(workout, isSetRunning)?.workoutSet.id;
+  const restingSetId = findSet(workout, isSetResting)?.workoutSet.id;
 
   const applyWorkout = useCallback(
     (updated: Workout) => {
@@ -107,7 +119,16 @@ export default function WorkoutDetailPage() {
     });
   };
 
+  const handleTogglePause = () =>
+    runAction(async () => applyWorkout(await (isPaused ? resumeWorkout(workoutId) : pauseWorkout(workoutId))));
+
   const handleFinish = async () => {
+    const unrecorded = findSet(workout, (workoutSet) => workoutSet.reps === null);
+    if (unrecorded) {
+      toast.error(t('detail.unrecordedSet'));
+      navigate(`/workouts/${workoutId}/exercises/${unrecorded.block.id}`);
+      return;
+    }
     setBusy(true);
     try {
       applyWorkout(await finishWorkout(workoutId));
@@ -222,13 +243,31 @@ export default function WorkoutDetailPage() {
       {!isActive && <WorkoutRewardsCard workout={workout} />}
 
       {isActive && (
-        <Card className="text-center">
-          <p className="text-xs font-semibold text-primary-600">{t('detail.inProgress')}</p>
-          <p className="text-5xl font-bold tracking-tight tabular-nums text-surface-900 mt-1">{formatClock(elapsedSeconds)}</p>
+        <Card className={cn('flex items-center justify-between gap-3 p-5', isPaused && 'bg-surface-200')}>
+          <div>
+            <p className={cn('text-sm font-semibold', isPaused ? 'text-surface-600' : 'text-primary-600')}>
+              {t(isPaused ? 'timer.paused' : 'detail.inProgress')}
+            </p>
+            <p className={cn('mt-1 text-[44px] font-bold leading-none tracking-[-0.04em]', isPaused && 'text-surface-600')}>
+              {formatClock(elapsedSeconds)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleTogglePause}
+            disabled={busy}
+            aria-label={t(isPaused ? 'timer.resume' : 'timer.pause')}
+            className={cn(
+              'flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95',
+              isPaused ? 'bg-surface-900 text-white' : 'bg-primary-50 text-primary-700'
+            )}
+          >
+            {isPaused ? <PlayIcon className="h-6 w-6" /> : <PauseIcon className="h-6 w-6" />}
+          </button>
         </Card>
       )}
 
-      {isActive && elapsedSeconds > ABANDONED_AFTER_SECONDS && (
+      {isActive && secondsSince(workout.started_at) > ABANDONED_AFTER_SECONDS && (
         <Card className="bg-amber-50 border-amber-200 space-y-3">
           <p className="text-sm text-amber-800">{t('detail.abandoned')}</p>
           <div className="flex gap-2">
@@ -250,11 +289,28 @@ export default function WorkoutDetailPage() {
           const heaviestSet = block.sets
             .filter((workoutSet) => workoutSet.reps !== null && workoutSet.weight_kg !== null)
             .sort((first, second) => (second.weight_kg ?? 0) - (first.weight_kg ?? 0))[0];
+          let activityLabel: string | null = null;
+          if (block.sets.some((workoutSet) => workoutSet.id === runningSetId)) {
+            activityLabel = t('activeBar.set');
+          } else if (block.sets.some((workoutSet) => workoutSet.id === restingSetId)) {
+            activityLabel = t('timer.rest');
+          }
           return (
             <Card key={block.id} onClick={() => navigate(`/workouts/${workoutId}/exercises/${block.id}`)}>
               <div className="flex justify-between items-center gap-3">
                 <div>
-                  <p className="font-semibold text-surface-900">{exerciseName(block.exercise)}</p>
+                  <p className="flex items-center gap-1.5 font-semibold text-surface-900">
+                    {exerciseName(block.exercise)}
+                    {isActive && block.finished_at && (
+                      <CheckIcon
+                        role="img"
+                        aria-hidden={false}
+                        aria-label={t('timer.exerciseDone')}
+                        className="h-4 w-4 shrink-0 text-emerald-600"
+                      />
+                    )}
+                  </p>
+                  {activityLabel && <p className="text-sm font-semibold text-primary-600">{activityLabel}</p>}
                   <p className="text-sm text-surface-400">
                     {t('detail.blockSummary', { sets: block.total_sets, reps: block.total_reps })}
                     {heaviestSet && ` · ${heaviestSet.weight_kg} × ${heaviestSet.reps}`}

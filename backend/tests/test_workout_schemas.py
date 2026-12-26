@@ -55,14 +55,24 @@ def test_workout_response_totals_ignore_running_sets():
             reps=20,
             started_at=started_at,
             finished_at=started_at + timedelta(seconds=40),
+            paused_seconds=0,
+            rest_paused_seconds=0,
         ),
-        WorkoutSetModel(id=uuid.uuid4(), position=1, reps=None, started_at=started_at + timedelta(minutes=2)),
+        WorkoutSetModel(
+            id=uuid.uuid4(),
+            position=1,
+            reps=None,
+            started_at=started_at + timedelta(minutes=2),
+            paused_seconds=0,
+            rest_paused_seconds=0,
+        ),
     ]
     workout = WorkoutModel(
         id=uuid.uuid4(),
         status=WorkoutStatus.COMPLETED,
         started_at=started_at,
         finished_at=started_at + timedelta(hours=1, minutes=12),
+        paused_seconds=0,
     )
     workout.exercises = [block]
 

@@ -122,6 +122,25 @@ async def add_set(
     return await WorkoutService(db).add_set(UUID(user_id), workout_exercise_id, data)
 
 
+@router.post("/exercises-in-workout/{workout_exercise_id}/finish", response_model=WorkoutResponse)
+async def finish_exercise(
+    workout_exercise_id: UUID,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    return await WorkoutService(db).finish_exercise(UUID(user_id), workout_exercise_id)
+
+
+@router.post("/sets/{set_id}/finish", response_model=WorkoutResponse)
+async def finish_set(
+    set_id: UUID,
+    data: WorkoutSetUpdate,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    return await WorkoutService(db).finish_set(UUID(user_id), set_id, data)
+
+
 @router.patch("/sets/{set_id}", response_model=WorkoutResponse)
 async def update_set(
     set_id: UUID,
@@ -139,6 +158,24 @@ async def delete_set(
     db: AsyncSession = Depends(get_db),
 ):
     return await WorkoutService(db).delete_set(UUID(user_id), set_id)
+
+
+@router.post("/{workout_id}/pause", response_model=WorkoutResponse)
+async def pause_workout(
+    workout_id: UUID,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    return await WorkoutService(db).pause_workout(UUID(user_id), workout_id)
+
+
+@router.post("/{workout_id}/resume", response_model=WorkoutResponse)
+async def resume_workout(
+    workout_id: UUID,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    return await WorkoutService(db).resume_workout(UUID(user_id), workout_id)
 
 
 @router.post("/{workout_id}/finish", response_model=WorkoutResponse)

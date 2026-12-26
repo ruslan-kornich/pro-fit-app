@@ -34,6 +34,8 @@ class WorkoutModel(Base, UUIDPrimaryKeyMixin, CreatedUpdatedFieldsMixin):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default=WorkoutStatus.IN_PROGRESS)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    paused_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     calories_burned: Mapped[int | None] = mapped_column(Integer, nullable=True)
     calories_source: Mapped[str | None] = mapped_column(String(20), nullable=True)
@@ -72,6 +74,7 @@ class WorkoutExerciseModel(Base, UUIDPrimaryKeyMixin, CreatedUpdatedFieldsMixin)
         index=True,
     )
     position: Mapped[int] = mapped_column(Integer, nullable=False)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     workout: Mapped[WorkoutModel] = relationship(back_populates="exercises")
     exercise: Mapped[ExerciseModel] = relationship(lazy="selectin")
@@ -97,5 +100,17 @@ class WorkoutSetModel(Base, UUIDPrimaryKeyMixin, CreatedUpdatedFieldsMixin):
     weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    paused_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    rest_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    rest_finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    rest_paused_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+
+    @property
+    def is_running(self) -> bool:
+        return self.started_at is not None and self.finished_at is None
+
+    @property
+    def is_resting(self) -> bool:
+        return self.rest_started_at is not None and self.rest_finished_at is None
 
     workout_exercise: Mapped[WorkoutExerciseModel] = relationship(back_populates="sets")

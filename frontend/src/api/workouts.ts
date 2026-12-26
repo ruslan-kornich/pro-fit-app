@@ -72,6 +72,28 @@ export async function finishWorkout(workoutId: string): Promise<Workout> {
   return response.data;
 }
 
+export async function pauseWorkout(workoutId: string): Promise<Workout> {
+  const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/${workoutId}/pause`);
+  return response.data;
+}
+
+export async function resumeWorkout(workoutId: string): Promise<Workout> {
+  const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/${workoutId}/resume`);
+  return response.data;
+}
+
+export async function finishExercise(workoutExerciseId: string): Promise<Workout> {
+  const response = await apiClient.post<Workout>(
+    `${WORKOUTS_URL}/exercises-in-workout/${workoutExerciseId}/finish`
+  );
+  return response.data;
+}
+
+export async function finishSet(setId: string, data: SetInput): Promise<Workout> {
+  const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/sets/${setId}/finish`, data);
+  return response.data;
+}
+
 export async function recalculateWorkoutCalories(workoutId: string): Promise<Workout> {
   const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/${workoutId}/recalculate-calories`);
   return response.data;

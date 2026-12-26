@@ -1,12 +1,22 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
-import { CheckIcon, ChevronIcon, PlayIcon, PlusIcon } from '../components/icons';
+import { ChevronIcon, PlusIcon } from '../components/icons';
 import Loading from '../components/Loading';
 import { useConfirm } from '../components/ConfirmDialog';
-import { addSet, deleteSet, getLastExerciseResult, getWorkout, updateSet } from '../api/workouts';
+import {
+  addSet,
+  deleteSet,
+  finishExercise,
+  finishSet,
+  getLastExerciseResult,
+  getWorkout,
+  pauseWorkout,
+  resumeWorkout,
+  updateSet,
+} from '../api/workouts';
 import { useActiveWorkout } from '../features/workouts/ActiveWorkoutContext';
 import { EXERCISE_ANIMATIONS } from '../features/workouts/animation/exerciseAnimations';
 import {
@@ -14,10 +24,15 @@ import {
   parseRepsInput,
   parseWeightInput,
 } from '../features/workouts/formatters';
-import { useElapsedSeconds } from '../features/workouts/useElapsedSeconds';
+import ExerciseTimerPanel from '../features/workouts/timer/ExerciseTimerPanel';
+import SetResultEditor, { type SetResultDraft } from '../features/workouts/timer/SetResultEditor';
+import { unlockRestSignal } from '../features/workouts/timer/restSignal';
 import { useExerciseName } from '../features/workouts/useExerciseName';
+import { findNextExercise, findSet, isSetResting, isSetRunning } from '../features/workouts/workoutPhase';
 import { toast } from '../utils/toast';
 import type { LastExerciseResult, Workout, WorkoutSet } from '../types/workouts';
+
+const RESULT_SAVE_DELAY_MILLISECONDS = 500;
 
 const ExerciseAnimation = lazy(() => import('../features/workouts/animation/ExerciseAnimation'));
 
@@ -26,11 +41,17 @@ function describeSet(workoutSet: Pick<WorkoutSet, 'reps' | 'weight_kg'>): string
 }
 
 export default function WorkoutExercisePage() {
+  const { workoutExerciseId } = useParams<{ workoutExerciseId: string }>();
+  return <WorkoutExerciseContent key={workoutExerciseId} />;
+}
+
+function WorkoutExerciseContent() {
   const { workoutId = '', workoutExerciseId = '' } = useParams<{ workoutId: string; workoutExerciseId: string }>();
   const { t } = useTranslation('workouts');
   const confirm = useConfirm();
   const exerciseName = useExerciseName();
-  const { syncWorkout } = useActiveWorkout();
+  const navigate = useNavigate();
+  const { syncWorkout, restTargetSeconds, setRestTargetSeconds } = useActiveWorkout();
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [lastResult, setLastResult] = useState<LastExerciseResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,8 +62,9 @@ export default function WorkoutExercisePage() {
   const [manualEntryOpen, setManualEntryOpen] = useState(false);
 
   const block = workout?.exercises.find((item) => item.id === workoutExerciseId) ?? null;
-  const runningSet = block?.sets.find((workoutSet) => workoutSet.started_at && !workoutSet.finished_at) ?? null;
-  const runningSeconds = useElapsedSeconds(runningSet?.started_at ?? null);
+  const runningElsewhere = findSet(workout, isSetRunning);
+  const runningSet = runningElsewhere?.block.id === workoutExerciseId ? runningElsewhere.workoutSet : null;
+  const restingSet = block?.sets.find(isSetResting) ?? null;
   const isActiveWorkout = workout?.status === 'in_progress';
   const exerciseId = block?.exercise.id;
 
@@ -53,6 +75,52 @@ export default function WorkoutExercisePage() {
     },
     [syncWorkout]
   );
+
+  const requestQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const resultDraftRef = useRef<SetResultDraft | null>(null);
+  const resultTimerRef = useRef<number>();
+
+  /** Requests run one after another, so an older response never overwrites a newer workout. */
+  const enqueue = useCallback(
+    (action: () => Promise<Workout>): Promise<Workout> => {
+      const request = requestQueueRef.current.then(async () => {
+        const updated = await action();
+        applyWorkout(updated);
+        return updated;
+      });
+      requestQueueRef.current = request.catch(() => undefined);
+      return request;
+    },
+    [applyWorkout]
+  );
+
+  /** Sends the edited result; returns false and keeps the draft when it is not valid yet. */
+  const saveResultDraft = useCallback((): boolean => {
+    window.clearTimeout(resultTimerRef.current);
+    const draft = resultDraftRef.current;
+    if (!draft) {
+      return true;
+    }
+    const reps = parseRepsInput(draft.reps);
+    const weight = parseWeightInput(draft.weight);
+    if (reps === undefined || weight === undefined) {
+      return false;
+    }
+    resultDraftRef.current = null;
+    enqueue(() => updateSet(draft.setId, { reps, weight_kg: weight })).catch(() => toast.error(t('errors.generic')));
+    return true;
+  }, [enqueue, t]);
+
+  const saveResultDraftRef = useRef(saveResultDraft);
+  saveResultDraftRef.current = saveResultDraft;
+
+  useEffect(() => () => void saveResultDraftRef.current(), []);
+
+  const handleResultChange = (draft: SetResultDraft) => {
+    resultDraftRef.current = draft;
+    window.clearTimeout(resultTimerRef.current);
+    resultTimerRef.current = window.setTimeout(saveResultDraft, RESULT_SAVE_DELAY_MILLISECONDS);
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -91,11 +159,11 @@ export default function WorkoutExercisePage() {
     return { reps, weight_kg: weight };
   };
 
-  const runAction = async (action: () => Promise<Workout>, onSuccess?: () => void) => {
+  const runAction = async (action: () => Promise<Workout>, onSuccess?: (updated: Workout) => void) => {
     setBusy(true);
     try {
-      applyWorkout(await action());
-      onSuccess?.();
+      const updated = await enqueue(action);
+      onSuccess?.(updated);
     } catch {
       toast.error(t('errors.generic'));
     } finally {
@@ -109,13 +177,52 @@ export default function WorkoutExercisePage() {
     setManualEntryOpen(false);
   };
 
-  const handleStartSet = () => runAction(() => addSet(workoutExerciseId, {}));
+  const confirmRestingResult = (): boolean => {
+    if (!restingSet) {
+      return true;
+    }
+    const isResultMissing = !resultDraftRef.current && restingSet.reps === null;
+    if (isResultMissing || !saveResultDraft()) {
+      toast.error(t('timer.invalidResult'));
+      return false;
+    }
+    return true;
+  };
+
+  const handleStartSet = () => {
+    if (confirmRestingResult()) {
+      runAction(() => addSet(workoutExerciseId, {}), resetEntry);
+    }
+  };
 
   const handleFinishSet = () => {
-    const values = readInputs();
-    if (values && runningSet) {
-      runAction(() => updateSet(runningSet.id, values), resetEntry);
+    if (!runningSet || !block) {
+      return;
     }
+    unlockRestSignal();
+    const recordedSets = block.sets.filter((workoutSet) => workoutSet.reps !== null);
+    const expectedResult = recordedSets[recordedSets.length - 1] ?? lastResult?.sets[0];
+    runAction(() =>
+      finishSet(runningSet.id, {
+        reps: expectedResult?.reps ?? null,
+        weight_kg: expectedResult?.weight_kg ?? null,
+      })
+    );
+  };
+
+  const handleFinishExercise = () => {
+    if (!confirmRestingResult()) {
+      return;
+    }
+    runAction(
+      () => finishExercise(workoutExerciseId),
+      (updated) => {
+        const nextExercise = findNextExercise(updated, workoutExerciseId);
+        navigate(nextExercise ? `/workouts/${workoutId}/exercises/${nextExercise.id}` : `/workouts/${workoutId}`, {
+          replace: true,
+        });
+      }
+    );
   };
 
   const handleAddManualSet = () => {
@@ -133,6 +240,9 @@ export default function WorkoutExercisePage() {
   };
 
   const handleStartEdit = (workoutSet: WorkoutSet) => {
+    if (workoutSet.id === restingSet?.id) {
+      return;
+    }
     setEditingSetId(workoutSet.id);
     setRepsInput(workoutSet.reps !== null ? String(workoutSet.reps) : '');
     setWeightInput(workoutSet.weight_kg !== null ? String(workoutSet.weight_kg) : '');
@@ -144,6 +254,9 @@ export default function WorkoutExercisePage() {
       message: t('exercise.deleteSetDialog.message'),
     });
     if (confirmed) {
+      if (resultDraftRef.current?.setId === setId) {
+        resultDraftRef.current = null;
+      }
       runAction(() => deleteSet(setId), resetEntry);
     }
   };
@@ -167,9 +280,9 @@ export default function WorkoutExercisePage() {
     );
   }
 
-  const finishedSets = block.sets.filter((workoutSet) => workoutSet.reps !== null);
+  const finishedSets = block.sets.filter((workoutSet) => !isSetRunning(workoutSet));
   const animation = block.exercise.is_custom ? undefined : EXERCISE_ANIMATIONS[block.exercise.name];
-  const showEntryForm = Boolean(runningSet) || Boolean(editingSetId) || manualEntryOpen || !isActiveWorkout;
+  const showEntryForm = Boolean(editingSetId) || manualEntryOpen || !isActiveWorkout;
 
   const entryForm = (
     <div className="grid grid-cols-2 gap-3">
@@ -209,6 +322,44 @@ export default function WorkoutExercisePage() {
         )}
       </header>
 
+      {isActiveWorkout && runningElsewhere && !runningSet && (
+        <Card className="space-y-3">
+          <p className="text-surface-600">
+            {t('timer.runningElsewhere', { exercise: exerciseName(runningElsewhere.block.exercise) })}
+          </p>
+          <Button
+            className="w-full"
+            onClick={() => navigate(`/workouts/${workoutId}/exercises/${runningElsewhere.block.id}`, { replace: true })}
+          >
+            {t('timer.goToSet')}
+          </Button>
+        </Card>
+      )}
+
+      {isActiveWorkout && (!runningElsewhere || runningSet) && (
+        <ExerciseTimerPanel
+          setNumber={finishedSets.length + 1}
+          runningSet={runningSet}
+          restingSet={restingSet}
+          pausedAt={workout.paused_at}
+          restTargetSeconds={restTargetSeconds}
+          isExerciseFinished={Boolean(block.finished_at)}
+          canFinishExercise={finishedSets.length > 0 && !block.finished_at}
+          busy={busy}
+          resultEditor={
+            restingSet && (
+              <SetResultEditor key={restingSet.id} workoutSet={restingSet} onChange={handleResultChange} />
+            )
+          }
+          onRestTargetChange={setRestTargetSeconds}
+          onStartSet={handleStartSet}
+          onFinishSet={handleFinishSet}
+          onFinishExercise={handleFinishExercise}
+          onPause={() => runAction(() => pauseWorkout(workoutId))}
+          onResume={() => runAction(() => resumeWorkout(workoutId))}
+        />
+      )}
+
       {animation && (
         <Suspense fallback={<div className="h-80 rounded-card bg-surface-100" />}>
           <ExerciseAnimation definition={animation} />
@@ -216,7 +367,7 @@ export default function WorkoutExercisePage() {
       )}
 
       <Card className="space-y-2">
-        {finishedSets.length === 0 && !runningSet && (
+        {finishedSets.length === 0 && (
           <p className="text-surface-400 text-center py-2">{t('exercise.noSets')}</p>
         )}
         {finishedSets.map((workoutSet, index) => (
@@ -228,9 +379,18 @@ export default function WorkoutExercisePage() {
           >
             <button onClick={() => handleStartEdit(workoutSet)} className="flex-1 text-left">
               <span className="text-surface-400 mr-3">{index + 1}.</span>
-              <span className="font-semibold text-surface-900">{describeSet(workoutSet)}</span>
+              {workoutSet.reps === null ? (
+                <span className="font-semibold text-amber-700">{t('timer.enterReps')}</span>
+              ) : (
+                <span className="font-semibold text-surface-900">{describeSet(workoutSet)}</span>
+              )}
               {workoutSet.duration_seconds !== null && (
-                <span className="text-surface-400 text-sm ml-3">{formatShortClock(workoutSet.duration_seconds)}</span>
+                <span className="text-surface-500 text-sm ml-3">{formatShortClock(workoutSet.duration_seconds)}</span>
+              )}
+              {workoutSet.rest_seconds !== null && (
+                <span className="text-accent-700 text-sm ml-3">
+                  {t('timer.restAfterSet', { time: formatShortClock(workoutSet.rest_seconds) })}
+                </span>
               )}
             </button>
             <button
@@ -242,14 +402,6 @@ export default function WorkoutExercisePage() {
             </button>
           </div>
         ))}
-        {runningSet && (
-          <div className="flex items-center justify-between py-2 px-2 -mx-2 rounded-[10px] bg-primary-50">
-            <span className="font-semibold text-primary-700">
-              {t('exercise.setRunning', { number: finishedSets.length + 1 })}
-            </span>
-            <span className="tabular-nums text-primary-700">{formatShortClock(runningSeconds)}</span>
-          </div>
-        )}
         <p className="text-sm text-surface-400 pt-1">
           {t('exercise.totals', { sets: block.total_sets, reps: block.total_reps })}
         </p>
@@ -257,14 +409,7 @@ export default function WorkoutExercisePage() {
 
       {showEntryForm && entryForm}
 
-      {runningSet && (
-        <Button className="w-full" size="lg" onClick={handleFinishSet} loading={busy}>
-          <CheckIcon className="h-5 w-5" />
-          {t('exercise.finishSet')}
-        </Button>
-      )}
-
-      {!runningSet && editingSetId && (
+      {editingSetId && (
         <div className="flex gap-2">
           <Button className="flex-1" onClick={handleSaveEdit} loading={busy}>
             {t('exercise.save')}
@@ -275,23 +420,17 @@ export default function WorkoutExercisePage() {
         </div>
       )}
 
-      {!runningSet && !editingSetId && (manualEntryOpen || !isActiveWorkout) && (
+      {!editingSetId && (manualEntryOpen || !isActiveWorkout) && (
         <Button className="w-full" onClick={handleAddManualSet} loading={busy}>
           <PlusIcon className="h-5 w-5" />
           {t('exercise.addSet')}
         </Button>
       )}
 
-      {!runningSet && !editingSetId && isActiveWorkout && !manualEntryOpen && (
-        <>
-          <Button className="w-full" size="lg" onClick={handleStartSet} loading={busy}>
-            <PlayIcon className="h-5 w-5" />
-            {t('exercise.startSet')}
-          </Button>
-          <button onClick={() => setManualEntryOpen(true)} className="w-full min-h-[44px] text-center text-sm text-primary-600 font-semibold">
-            {t('exercise.addWithoutTimer')}
-          </button>
-        </>
+      {!runningSet && !restingSet && !editingSetId && isActiveWorkout && !manualEntryOpen && (
+        <button onClick={() => setManualEntryOpen(true)} className="w-full min-h-[44px] text-center text-sm text-primary-600 font-semibold">
+          {t('exercise.addWithoutTimer')}
+        </button>
       )}
     </div>
   );

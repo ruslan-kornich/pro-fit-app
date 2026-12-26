@@ -15,7 +15,8 @@
   "caloriesValue": "{{calories}} kcal",
   "caloriesApprox": "≈ {{calories}} kcal",
   "activeBar": {
-    "label": "Workout in progress"
+    "label": "Workout in progress",
+    "set": "Set in progress"
   },
   "duration": {
     "hoursMinutes": "{{hours}} h {{minutes}} min",
@@ -54,14 +55,13 @@
       "title": "Remove this exercise?",
       "message": "Its sets will be deleted along with it.",
       "confirm": "Remove"
-    }
+    },
+    "unrecordedSet": "Enter the reps for this set first"
   },
   "exercise": {
     "back": "Workout",
     "lastTime": "Last time: {{sets}}",
     "startSet": "Start set",
-    "finishSet": "Finish set",
-    "setRunning": "Set {{number}} in progress",
     "reps": "Reps",
     "weight": "Weight, kg",
     "addSet": "Add set",
@@ -76,6 +76,32 @@
       "title": "Delete this set?",
       "message": "This cannot be undone."
     }
+  },
+  "timer": {
+    "set": "Set {{number}}",
+    "rest": "Rest",
+    "restOver": "Time to go",
+    "paused": "Paused",
+    "pausedFor": "Paused for {{time}}",
+    "pause": "Pause workout",
+    "resume": "Resume",
+    "done": "Done",
+    "nextSet": "Next set",
+    "oneMoreSet": "One more set",
+    "finishExercise": "Finish exercise",
+    "exerciseDone": "Exercise finished",
+    "restTarget": "Rest {{time}}",
+    "lessRest": "−{{seconds}} s",
+    "moreRest": "+{{seconds}} s",
+    "fewerReps": "Fewer reps",
+    "moreReps": "More reps",
+    "lessWeight": "Less weight",
+    "moreWeight": "More weight",
+    "restAfterSet": "rest {{time}}",
+    "enterReps": "Enter reps",
+    "invalidResult": "Enter the reps and weight of the set you just did",
+    "runningElsewhere": "A set is still running: {{exercise}}",
+    "goToSet": "Go to that set"
   },
   "animation": {
     "label": "Exercise animation",

@@ -63,6 +63,44 @@ class WorkoutService:
             running_set.finished_at = now
         await self.session.flush()
 
+    @staticmethod
+    def _ensure_in_progress(workout: WorkoutModel) -> None:
+        if workout.status != WorkoutStatus.IN_PROGRESS:
+            raise ConflictException("Workout is not in progress")
+
+    @staticmethod
+    def _end_pause(workout: WorkoutModel, now: datetime) -> None:
+        """Add the pause to the workout and to whichever timer it froze."""
+        if workout.paused_at is None:
+            return
+        pause_seconds = max(0, round((now - workout.paused_at).total_seconds()))
+        workout.paused_at = None
+        workout.paused_seconds += pause_seconds
+        for block in workout.exercises:
+            for workout_set in block.sets:
+                if workout_set.is_running:
+                    workout_set.paused_seconds += pause_seconds
+                elif workout_set.is_resting:
+                    workout_set.rest_paused_seconds += pause_seconds
+
+    @staticmethod
+    def _end_rest(workout: WorkoutModel, now: datetime, next_set_block_id: UUID | None = None) -> None:
+        """Keep the rest only when another set of the same exercise follows it."""
+        for block in workout.exercises:
+            for workout_set in block.sets:
+                if not workout_set.is_resting:
+                    continue
+                if block.id == next_set_block_id:
+                    workout_set.rest_finished_at = now
+                else:
+                    workout_set.rest_started_at = None
+                    workout_set.rest_paused_seconds = 0
+
+    def _complete_set(self, workout: WorkoutModel, workout_set: WorkoutSetModel, now: datetime) -> None:
+        self._end_pause(workout, now)
+        workout_set.finished_at = now
+        workout_set.rest_started_at = now
+
     async def _store_calorie_estimate(self, user_id: UUID, workout_id: UUID) -> None:
         workout = await self._get_owned_workout(user_id, workout_id)
         profile = await self.profile_repository.get_by_user_id(user_id)
@@ -129,6 +167,9 @@ class WorkoutService:
             if workout.status != WorkoutStatus.IN_PROGRESS:
                 raise UnprocessableException("Timed sets are only possible in an active workout")
             now = utc_now()
+            self._end_pause(workout, now)
+            self._end_rest(workout, now, next_set_block_id=block.id)
+            block.finished_at = None
             await self._close_running_set(workout.id, now)
             new_set = WorkoutSetModel(workout_exercise_id=block.id, started_at=now, weight_kg=data.weight_kg)
         else:
@@ -153,12 +194,56 @@ class WorkoutService:
         if "weight_kg" in changes:
             workout_set.weight_kg = changes["weight_kg"]
 
-        is_running = workout_set.started_at is not None and workout_set.finished_at is None
-        if is_running:
+        if workout_set.is_running:
             if workout_set.reps is None:
                 raise UnprocessableException("Reps are required to finish a set")
-            workout_set.finished_at = utc_now()
+            self._complete_set(await self._get_owned_workout(user_id, workout_id), workout_set, utc_now())
 
+        await self.session.commit()
+        return await self._workout_response(user_id, workout_id)
+
+    async def finish_set(self, user_id: UUID, set_id: UUID, data: WorkoutSetUpdate) -> WorkoutResponse:
+        """Stop the set timer and start the rest timer; reps may be filled in while resting."""
+        owned = await self.workout_repository.get_owned_set(user_id, set_id)
+        if owned is None:
+            raise NotFoundException("Set not found")
+        workout_set, workout_id = owned
+
+        if workout_set.is_running:
+            workout = await self._get_owned_workout(user_id, workout_id)
+            self._ensure_in_progress(workout)
+            for field_name, value in data.model_dump(exclude_unset=True).items():
+                setattr(workout_set, field_name, value)
+            self._complete_set(workout, workout_set, utc_now())
+            await self.session.commit()
+        return await self._workout_response(user_id, workout_id)
+
+    async def finish_exercise(self, user_id: UUID, workout_exercise_id: UUID) -> WorkoutResponse:
+        block = await self._get_owned_block(user_id, workout_exercise_id)
+        workout = await self._get_owned_workout(user_id, block.workout_id)
+        self._ensure_in_progress(workout)
+        if any(workout_set.is_running for workout_set in block.sets):
+            raise ConflictException("Finish the running set first")
+
+        now = utc_now()
+        self._end_pause(workout, now)
+        self._end_rest(workout, now)
+        block.finished_at = now
+        await self.session.commit()
+        return await self._workout_response(user_id, workout.id)
+
+    async def pause_workout(self, user_id: UUID, workout_id: UUID) -> WorkoutResponse:
+        workout = await self._get_owned_workout(user_id, workout_id)
+        self._ensure_in_progress(workout)
+        if workout.paused_at is None:
+            workout.paused_at = utc_now()
+            await self.session.commit()
+        return await self._workout_response(user_id, workout_id)
+
+    async def resume_workout(self, user_id: UUID, workout_id: UUID) -> WorkoutResponse:
+        workout = await self._get_owned_workout(user_id, workout_id)
+        self._ensure_in_progress(workout)
+        self._end_pause(workout, utc_now())
         await self.session.commit()
         return await self._workout_response(user_id, workout_id)
 
@@ -173,8 +258,7 @@ class WorkoutService:
 
     async def finish_workout(self, user_id: UUID, workout_id: UUID) -> WorkoutResponse:
         workout = await self._get_owned_workout(user_id, workout_id)
-        if workout.status != WorkoutStatus.IN_PROGRESS:
-            raise ConflictException("Workout is not in progress")
+        self._ensure_in_progress(workout)
 
         has_finished_sets = any(
             workout_set.reps is not None for block in workout.exercises for workout_set in block.sets
@@ -183,12 +267,14 @@ class WorkoutService:
             raise UnprocessableException("Workout has no finished sets")
 
         now = utc_now()
+        self._end_pause(workout, now)
+        self._end_rest(workout, now)
         for block in list(workout.exercises):
             kept_sets = [workout_set for workout_set in block.sets if workout_set.reps is not None]
             for workout_set in list(block.sets):
                 if workout_set.reps is None:
                     await self.session.delete(workout_set)
-                elif workout_set.started_at is not None and workout_set.finished_at is None:
+                elif workout_set.is_running:
                     workout_set.finished_at = now
             if not kept_sets:
                 await self.session.delete(block)
@@ -228,6 +314,8 @@ class WorkoutService:
             if finished_at is None or finished_at <= started_at:
                 raise UnprocessableException("finished_at must be after started_at")
             workout.finished_at = finished_at
+            if workout.paused_seconds >= (finished_at - started_at).total_seconds():
+                workout.paused_seconds = 0
 
         workout.started_at = started_at
         if "note" in changes:

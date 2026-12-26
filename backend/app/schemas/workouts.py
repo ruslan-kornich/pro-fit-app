@@ -72,7 +72,12 @@ class WorkoutSetResponse(BaseModel):
     weight_kg: float | None = None
     started_at: datetime | None = None
     finished_at: datetime | None = None
+    paused_seconds: int = 0
     duration_seconds: int | None = None
+    rest_started_at: datetime | None = None
+    rest_finished_at: datetime | None = None
+    rest_paused_seconds: int = 0
+    rest_seconds: int | None = None
 
 
 class WorkoutStart(BaseModel):
@@ -86,6 +91,7 @@ class WorkoutExerciseAdd(BaseModel):
 class WorkoutExerciseResponse(BaseModel):
     id: UUID
     position: int
+    finished_at: datetime | None = None
     exercise: ExerciseResponse
     sets: list[WorkoutSetResponse]
     total_sets: int
@@ -97,6 +103,8 @@ class WorkoutSummaryResponse(BaseModel):
     status: WorkoutStatusValue
     started_at: datetime
     finished_at: datetime | None = None
+    paused_at: datetime | None = None
+    paused_seconds: int = 0
     note: str | None = None
     calories_burned: int | None = None
     calories_source: CaloriesSourceValue | None = None

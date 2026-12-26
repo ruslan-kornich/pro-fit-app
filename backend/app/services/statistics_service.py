@@ -137,7 +137,13 @@ class StatisticsService:
         end_datetime = datetime.combine(end_date, time.max, tzinfo=UTC)
         query = select(
             func.count(WorkoutModel.id),
-            func.coalesce(func.sum(func.extract("epoch", WorkoutModel.finished_at - WorkoutModel.started_at)), 0),
+            func.coalesce(
+                func.sum(
+                    func.extract("epoch", WorkoutModel.finished_at - WorkoutModel.started_at)
+                    - WorkoutModel.paused_seconds
+                ),
+                0,
+            ),
             func.coalesce(func.sum(WorkoutModel.calories_burned), 0),
         ).where(
             and_(

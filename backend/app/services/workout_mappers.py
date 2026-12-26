@@ -17,6 +17,11 @@ def seconds_between(start: datetime | None, end: datetime | None) -> int | None:
     return max(0, int((end - start).total_seconds()))
 
 
+def active_seconds_between(start: datetime | None, end: datetime | None, paused_seconds: int) -> int | None:
+    total_seconds = seconds_between(start, end)
+    return None if total_seconds is None else max(0, total_seconds - paused_seconds)
+
+
 def exercise_display_name(exercise: ExerciseModel) -> str:
     """English name for AI prompts: built-in keys are humanized, custom names kept as typed."""
     if exercise.user_id is None:
@@ -42,7 +47,16 @@ def build_set_response(workout_set: WorkoutSetModel) -> WorkoutSetResponse:
         weight_kg=float(workout_set.weight_kg) if workout_set.weight_kg is not None else None,
         started_at=workout_set.started_at,
         finished_at=workout_set.finished_at,
-        duration_seconds=seconds_between(workout_set.started_at, workout_set.finished_at),
+        paused_seconds=workout_set.paused_seconds,
+        duration_seconds=active_seconds_between(
+            workout_set.started_at, workout_set.finished_at, workout_set.paused_seconds
+        ),
+        rest_started_at=workout_set.rest_started_at,
+        rest_finished_at=workout_set.rest_finished_at,
+        rest_paused_seconds=workout_set.rest_paused_seconds,
+        rest_seconds=active_seconds_between(
+            workout_set.rest_started_at, workout_set.rest_finished_at, workout_set.rest_paused_seconds
+        ),
     )
 
 
@@ -52,6 +66,7 @@ def build_workout_exercise_response(block: WorkoutExerciseModel) -> WorkoutExerc
     return WorkoutExerciseResponse(
         id=block.id,
         position=block.position,
+        finished_at=block.finished_at,
         exercise=build_exercise_response(block.exercise),
         sets=sets,
         total_sets=len(finished_sets),
@@ -68,10 +83,12 @@ def build_workout_summary(workout: WorkoutModel) -> WorkoutSummaryResponse:
         status=workout.status,
         started_at=workout.started_at,
         finished_at=workout.finished_at,
+        paused_at=workout.paused_at,
+        paused_seconds=workout.paused_seconds,
         note=workout.note,
         calories_burned=workout.calories_burned,
         calories_source=workout.calories_source,
-        duration_seconds=seconds_between(workout.started_at, workout.finished_at),
+        duration_seconds=active_seconds_between(workout.started_at, workout.finished_at, workout.paused_seconds),
         exercises_count=len(workout.exercises),
         sets_count=len(finished_sets),
         total_reps=sum(workout_set.reps or 0 for workout_set in finished_sets),

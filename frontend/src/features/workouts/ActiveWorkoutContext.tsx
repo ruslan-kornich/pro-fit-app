@@ -1,9 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getActiveWorkout } from '../../api/workouts';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 import type { Workout } from '../../types/workouts';
+
+export const REST_TARGET_STEP_SECONDS = 15;
+export const MIN_REST_TARGET_SECONDS = 15;
+export const MAX_REST_TARGET_SECONDS = 600;
+const DEFAULT_REST_TARGET_SECONDS = 90;
 
 interface ActiveWorkoutContextValue {
   activeWorkout: Workout | null;
+  restTargetSeconds: number;
+  setRestTargetSeconds: (seconds: number) => void;
   refreshActiveWorkout: () => Promise<void>;
   syncWorkout: (workout: Workout) => void;
   forgetWorkout: (workoutId: string) => void;
@@ -13,6 +21,7 @@ const ActiveWorkoutContext = createContext<ActiveWorkoutContextValue | null>(nul
 
 export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
   const [activeWorkout, setActiveWorkout] = useState<Workout | null>(null);
+  const [restTargetSeconds, setRestTargetSeconds] = useLocalStorage('restTargetSeconds', DEFAULT_REST_TARGET_SECONDS);
 
   const refreshActiveWorkout = useCallback(async () => {
     try {
@@ -40,8 +49,15 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
   }, [refreshActiveWorkout]);
 
   const value = useMemo(
-    () => ({ activeWorkout, refreshActiveWorkout, syncWorkout, forgetWorkout }),
-    [activeWorkout, refreshActiveWorkout, syncWorkout, forgetWorkout]
+    () => ({
+      activeWorkout,
+      restTargetSeconds,
+      setRestTargetSeconds,
+      refreshActiveWorkout,
+      syncWorkout,
+      forgetWorkout,
+    }),
+    [activeWorkout, restTargetSeconds, setRestTargetSeconds, refreshActiveWorkout, syncWorkout, forgetWorkout]
   );
 
   return <ActiveWorkoutContext.Provider value={value}>{children}</ActiveWorkoutContext.Provider>;
