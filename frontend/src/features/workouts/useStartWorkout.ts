@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { startWorkout } from '../../api/workouts';
+import type { WorkoutStartInput } from '../../types/workouts';
 import { toast } from '../../utils/toast';
 import { useActiveWorkout } from './ActiveWorkoutContext';
 import { getActiveWorkoutIdFromConflict } from './apiErrors';
@@ -14,14 +15,14 @@ export function useStartWorkout() {
   const [starting, setStarting] = useState(false);
 
   const start = useCallback(
-    async (exerciseIds: string[] = []) => {
+    async (startInput: WorkoutStartInput = {}) => {
       if (activeWorkout) {
         navigate(`/workouts/${activeWorkout.id}`);
         return;
       }
       setStarting(true);
       try {
-        const workout = await startWorkout(exerciseIds);
+        const workout = await startWorkout(startInput);
         syncWorkout(workout);
         navigate(`/workouts/${workout.id}`);
       } catch (error) {

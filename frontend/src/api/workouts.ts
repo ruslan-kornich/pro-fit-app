@@ -6,6 +6,7 @@ import type {
   PastWorkoutInput,
   SetInput,
   Workout,
+  WorkoutStartInput,
   WorkoutSummary,
   WorkoutUpdateInput,
 } from '../types/workouts';
@@ -28,8 +29,8 @@ export async function getLastExerciseResult(exerciseId: string): Promise<LastExe
   return response.data;
 }
 
-export async function startWorkout(exerciseIds: string[] = []): Promise<Workout> {
-  const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/start`, { exercise_ids: exerciseIds });
+export async function startWorkout(data: WorkoutStartInput = {}): Promise<Workout> {
+  const response = await apiClient.post<Workout>(`${WORKOUTS_URL}/start`, data);
   return response.data;
 }
 

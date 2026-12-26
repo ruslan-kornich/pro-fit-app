@@ -130,7 +130,8 @@
     "all": "All exercises",
     "create": "Create “{{name}}”",
     "duplicate": "You already have an exercise with this name",
-    "empty": "Nothing found"
+    "empty": "Nothing found",
+    "done": "Done ({{count}})"
   },
   "past": {
     "title": "Past workout",
@@ -148,6 +149,31 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "notFound": "Workout not found"
+  },
+  "plans": {
+    "title": "My plans",
+    "subtitle": "Build your own exercise lists and train with them.",
+    "weekProgress": "{{done}} of {{total}} done this week",
+    "empty": "No plans yet. Create a few, say three for the week, and do them on any day.",
+    "create": "New plan",
+    "edit": "Edit plan",
+    "editNamed": "Edit plan “{{name}}”",
+    "doneThisWeek": "Done this week",
+    "name": "Name",
+    "namePlaceholder": "For example, Chest and triceps",
+    "addExercises": "Add exercises",
+    "moveUp": "Move up: {{name}}",
+    "removeExercise": "Remove from plan: {{name}}",
+    "hint": "During a workout you can skip exercises or add others. The plan stays the same.",
+    "save": "Save plan",
+    "delete": "Delete plan",
+    "nameRequired": "Enter a plan name",
+    "exercisesRequired": "Add at least one exercise",
+    "tooManyExercises": "A plan can have up to {{limit}} exercises",
+    "deleteDialog": {
+      "title": "Delete plan?",
+      "message": "Workouts you finished with this plan stay in your log."
+    }
   },
   "home": {
     "title": "Home workouts",

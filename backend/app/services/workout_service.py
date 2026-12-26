@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.workouts import WorkoutExerciseModel, WorkoutModel, WorkoutSetModel, WorkoutStatus
 from app.repositories.exercise_repository import ExerciseRepository
 from app.repositories.profile_repository import ProfileRepository
+from app.repositories.workout_plan_repository import WorkoutPlanRepository
 from app.repositories.workout_repository import WorkoutRepository
 from app.schemas.workouts import (
     LastExerciseResultResponse,
@@ -36,6 +37,7 @@ class WorkoutService:
         self.session = session
         self.workout_repository = WorkoutRepository(session)
         self.exercise_repository = ExerciseRepository(session)
+        self.plan_repository = WorkoutPlanRepository(session)
         self.profile_repository = ProfileRepository(session)
 
     async def _get_owned_workout(self, user_id: UUID, workout_id: UUID) -> WorkoutModel:
@@ -114,15 +116,30 @@ class WorkoutService:
         if len(visible_exercises) != len(exercise_ids):
             raise NotFoundException("Exercise not found")
 
-    async def start_workout(self, user_id: UUID, exercise_ids: Sequence[UUID] = ()) -> WorkoutResponse:
+    async def start_workout(
+        self,
+        user_id: UUID,
+        exercise_ids: Sequence[UUID] = (),
+        plan_id: UUID | None = None,
+    ) -> WorkoutResponse:
         active = await self.workout_repository.get_active(user_id)
         if active is not None:
             raise active_workout_conflict(active.id)
 
-        if exercise_ids:
+        if plan_id is not None:
+            plan = await self.plan_repository.get_owned(user_id, plan_id)
+            if plan is None:
+                raise NotFoundException("Workout plan not found")
+            exercise_ids = [item.exercise_id for item in plan.exercises]
+        elif exercise_ids:
             await self._ensure_exercises_visible(user_id, set(exercise_ids))
 
-        workout = WorkoutModel(user_id=user_id, status=WorkoutStatus.IN_PROGRESS, started_at=utc_now())
+        workout = WorkoutModel(
+            user_id=user_id,
+            plan_id=plan_id,
+            status=WorkoutStatus.IN_PROGRESS,
+            started_at=utc_now(),
+        )
         workout.exercises = [
             WorkoutExerciseModel(exercise_id=exercise_id, position=position)
             for position, exercise_id in enumerate(exercise_ids)

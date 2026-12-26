@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Loading from '../components/Loading';
-import { DumbbellIcon, HouseTrainingIcon, PlusIcon } from '../components/icons';
+import { DumbbellIcon, HouseTrainingIcon, JournalIcon, PlusIcon } from '../components/icons';
 import Odometer from '../components/motion/Odometer';
 import SettingsLink from '../components/SettingsLink';
 import { getWorkoutProgress, listWorkouts } from '../api/workouts';
@@ -77,6 +77,11 @@ export default function WorkoutsPage() {
         {activeWorkout ? t('continue') : t('start')}
       </Button>
 
+      <Button variant="outline" className="w-full" onClick={() => navigate('/workouts/plans')}>
+        <JournalIcon className="h-6 w-6 text-primary-600" />
+        {t('plans.title')}
+      </Button>
+
       <Button variant="outline" className="w-full" onClick={() => navigate('/workouts/home')}>
         <HouseTrainingIcon className="h-6 w-6 text-primary-600" />
         {t('home.title')}
@@ -135,6 +140,9 @@ export default function WorkoutsPage() {
                       month: 'short',
                     })}
                   </p>
+                  {workout.plan_name && (
+                    <p className="truncate text-sm font-medium text-surface-600">{workout.plan_name}</p>
+                  )}
                   <p className="text-sm text-surface-400">
                     {t('listItemSummary', { exercises: workout.exercises_count, sets: workout.sets_count })}
                   </p>

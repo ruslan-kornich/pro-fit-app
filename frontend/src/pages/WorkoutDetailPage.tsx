@@ -162,13 +162,15 @@ export default function WorkoutDetailPage() {
     });
   };
 
-  const handleRemoveBlock = async (workoutExerciseId: string) => {
-    const confirmed = await confirm({
-      title: t('detail.removeExerciseDialog.title'),
-      message: t('detail.removeExerciseDialog.message'),
-      confirmLabel: t('detail.removeExerciseDialog.confirm'),
-    });
-    if (!confirmed) {
+  const handleRemoveBlock = async (workoutExerciseId: string, hasSets: boolean) => {
+    if (
+      hasSets &&
+      !(await confirm({
+        title: t('detail.removeExerciseDialog.title'),
+        message: t('detail.removeExerciseDialog.message'),
+        confirmLabel: t('detail.removeExerciseDialog.confirm'),
+      }))
+    ) {
       return;
     }
     await runAction(async () => applyWorkout(await removeWorkoutExercise(workoutId, workoutExerciseId)));
@@ -231,6 +233,7 @@ export default function WorkoutDetailPage() {
             month: 'long',
           })}
         </h1>
+        {workout.plan_name && <p className="text-sm font-semibold text-surface-600">{workout.plan_name}</p>}
         <p className="text-sm text-surface-400">
           {t('detail.totals', {
             exercises: workout.exercises_count,
@@ -320,7 +323,7 @@ export default function WorkoutDetailPage() {
                   <button
                     onClick={(event) => {
                       event.stopPropagation();
-                      handleRemoveBlock(block.id);
+                      handleRemoveBlock(block.id, block.sets.length > 0);
                     }}
                     aria-label="remove"
                     className="flex h-10 w-10 items-center justify-center rounded-full text-surface-400 hover:bg-red-50 hover:text-red-600 text-xl leading-none"

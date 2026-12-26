@@ -1,6 +1,7 @@
-import { PlusIcon } from '../../components/icons';
+import { CheckIcon, PlusIcon } from '../../components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Button from '../../components/Button';
 import Loading from '../../components/Loading';
 import { createExercise, listExercises } from '../../api/workouts';
 import { toast } from '../../utils/toast';
@@ -14,9 +15,11 @@ interface ExercisePickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (exercise: Exercise) => void;
+  /** Turns the picker into a multi-select list that stays open until it is closed. */
+  selectedIds?: string[];
 }
 
-export default function ExercisePickerModal({ isOpen, onClose, onSelect }: ExercisePickerModalProps) {
+export default function ExercisePickerModal({ isOpen, onClose, onSelect, selectedIds }: ExercisePickerModalProps) {
   const { t } = useTranslation('workouts');
   const exerciseName = useExerciseName();
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -61,7 +64,10 @@ export default function ExercisePickerModal({ isOpen, onClose, onSelect }: Exerc
   const handleCreate = async () => {
     setCreating(true);
     try {
-      onSelect(await createExercise({ name: query.trim() }));
+      const created = await createExercise({ name: query.trim() });
+      setExercises((current) => [...current, created]);
+      setQuery('');
+      onSelect(created);
     } catch (error) {
       toast.error(getErrorStatus(error) === 409 ? t('picker.duplicate') : t('errors.generic'));
     } finally {
@@ -77,9 +83,11 @@ export default function ExercisePickerModal({ isOpen, onClose, onSelect }: Exerc
     <button
       key={exercise.id}
       onClick={() => onSelect(exercise)}
-      className="w-full text-left px-4 py-3 rounded-[12px] hover:bg-surface-50 active:bg-surface-100 text-surface-800 font-medium"
+      aria-pressed={selectedIds?.includes(exercise.id)}
+      className="flex w-full items-center justify-between gap-3 text-left px-4 py-3 rounded-[12px] hover:bg-surface-50 active:bg-surface-100 text-surface-800 font-medium"
     >
       {displayName}
+      {selectedIds?.includes(exercise.id) && <CheckIcon className="h-5 w-5 shrink-0 text-primary-600" />}
     </button>
   );
 
@@ -129,6 +137,13 @@ export default function ExercisePickerModal({ isOpen, onClose, onSelect }: Exerc
             <p className="text-center text-surface-400 py-6">{t('picker.empty')}</p>
           )}
         </div>
+        {selectedIds && (
+          <div className="border-t border-surface-100 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+            <Button className="w-full" onClick={onClose}>
+              {t('picker.done', { count: selectedIds.length })}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

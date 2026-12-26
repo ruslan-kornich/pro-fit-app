@@ -82,6 +82,13 @@ class WorkoutSetResponse(BaseModel):
 
 class WorkoutStart(BaseModel):
     exercise_ids: list[UUID] = Field(default_factory=list, max_length=50)
+    plan_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def check_single_source(self) -> "WorkoutStart":
+        if self.plan_id is not None and self.exercise_ids:
+            raise ValueError("Pass either plan_id or exercise_ids")
+        return self
 
 
 class WorkoutExerciseAdd(BaseModel):
@@ -100,6 +107,8 @@ class WorkoutExerciseResponse(BaseModel):
 
 class WorkoutSummaryResponse(BaseModel):
     id: UUID
+    plan_id: UUID | None = None
+    plan_name: str | None = None
     status: WorkoutStatusValue
     started_at: datetime
     finished_at: datetime | None = None

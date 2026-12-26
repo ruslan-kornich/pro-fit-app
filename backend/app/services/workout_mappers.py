@@ -80,6 +80,8 @@ def build_workout_summary(workout: WorkoutModel) -> WorkoutSummaryResponse:
     ]
     return WorkoutSummaryResponse(
         id=workout.id,
+        plan_id=workout.plan_id,
+        plan_name=workout.plan.name if workout.plan else None,
         status=workout.status,
         started_at=workout.started_at,
         finished_at=workout.finished_at,

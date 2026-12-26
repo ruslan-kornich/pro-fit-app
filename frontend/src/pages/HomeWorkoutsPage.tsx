@@ -35,7 +35,7 @@ export default function HomeWorkoutsPage() {
     try {
       const catalog = (await listExercises()).filter((exercise) => !exercise.is_custom);
       const idByName = new Map(catalog.map((exercise) => [exercise.name, exercise.id]));
-      await start(selectedProgram.exercises.flatMap((name) => idByName.get(name) ?? []));
+      await start({ exercise_ids: selectedProgram.exercises.flatMap((name) => idByName.get(name) ?? []) });
     } catch {
       toast.error(t('errors.generic'));
     } finally {

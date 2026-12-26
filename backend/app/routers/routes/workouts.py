@@ -80,7 +80,8 @@ async def start_workout(
     user_id: str = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    return await WorkoutService(db).start_workout(UUID(user_id), data.exercise_ids if data else [])
+    start_data = data or WorkoutStart()
+    return await WorkoutService(db).start_workout(UUID(user_id), start_data.exercise_ids, start_data.plan_id)
 
 
 @router.get("/active", response_model=WorkoutResponse | None)

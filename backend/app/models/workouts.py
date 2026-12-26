@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.db import Base
 from app.models.exercises import ExerciseModel
+from app.models.workout_plans import WorkoutPlanModel
 from app.utils.model import CreatedUpdatedFieldsMixin, UUIDPrimaryKeyMixin
 
 
@@ -31,6 +32,12 @@ class WorkoutModel(Base, UUIDPrimaryKeyMixin, CreatedUpdatedFieldsMixin):
         nullable=False,
         index=True,
     )
+    plan_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("workout_plans.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     status: Mapped[str] = mapped_column(String(20), nullable=False, default=WorkoutStatus.IN_PROGRESS)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -40,6 +47,7 @@ class WorkoutModel(Base, UUIDPrimaryKeyMixin, CreatedUpdatedFieldsMixin):
     calories_burned: Mapped[int | None] = mapped_column(Integer, nullable=True)
     calories_source: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
+    plan: Mapped[WorkoutPlanModel | None] = relationship(lazy="selectin")
     exercises: Mapped[list["WorkoutExerciseModel"]] = relationship(
         back_populates="workout",
         cascade="all, delete-orphan",

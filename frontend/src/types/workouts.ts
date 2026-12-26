@@ -40,8 +40,15 @@ export interface WorkoutExercise {
   total_reps: number;
 }
 
+export interface WorkoutStartInput {
+  exercise_ids?: string[];
+  plan_id?: string;
+}
+
 export interface WorkoutSummary {
   id: string;
+  plan_id: string | null;
+  plan_name: string | null;
   status: WorkoutStatus;
   started_at: string;
   finished_at: string | null;

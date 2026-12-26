@@ -5,6 +5,7 @@ from app.routers.routes import (
     statistics_router,
     users_router,
     weight_router,
+    workout_plans_router,
     workouts_router,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "onboarding_router",
     "weight_router",
     "statistics_router",
+    "workout_plans_router",
     "workouts_router",
 ]
